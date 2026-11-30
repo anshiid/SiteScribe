@@ -1,0 +1,12 @@
+@'
+.venv/
+__pycache__/
+*.pyc
+.env
+node_modules/
+data/
+*.db
+.ruff_cache/
+.pytest_cache/
+dist/
+'@ | Set-Content .gitignore
