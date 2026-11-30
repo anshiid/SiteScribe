@@ -15,6 +15,8 @@ class Settings(BaseSettings):
     app_name: str = "SiteScribe"
     environment: str = "development"
     secret_key: str
+    jwt_algorithm: str = "HS256"
+    access_token_minutes: int = 15
     database_url: str = f"sqlite:///{(DATA_DIR / 'sitescribe.db').as_posix()}"
 
     llm_provider: str = "ollama"
