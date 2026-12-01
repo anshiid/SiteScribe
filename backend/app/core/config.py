@@ -22,6 +22,8 @@ class Settings(BaseSettings):
     frontend_url: str = "http://localhost:5173"
     cors_origins: list[str] = ["http://localhost:5173"]
     rate_limit_enabled: bool = True
+    max_upload_mb: int = 15
+    upload_dir: str = str(DATA_DIR / "uploads")
     database_url: str = f"sqlite:///{(DATA_DIR / 'sitescribe.db').as_posix()}"
 
     llm_provider: str = "ollama"

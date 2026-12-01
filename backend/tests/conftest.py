@@ -1,8 +1,10 @@
 import os
+import tempfile
 
 os.environ["SECRET_KEY"] = "test-secret-key-for-pytest-only-0123456789"
 os.environ["DATABASE_URL"] = "sqlite://"
 os.environ["RATE_LIMIT_ENABLED"] = "false"
+os.environ["UPLOAD_DIR"] = tempfile.mkdtemp(prefix="sitescribe-test-")
 
 import pytest
 from fastapi.testclient import TestClient

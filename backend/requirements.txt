@@ -7,3 +7,6 @@ argon2-cffi
 PyJWT
 email-validator
 slowapi
+pymupdf
+python-docx
+python-multipart
