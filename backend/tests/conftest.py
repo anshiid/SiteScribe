@@ -73,3 +73,13 @@ def clean_search_indexes():
 
     vector_store.reset_all()
     yield
+
+
+@pytest.fixture(autouse=True)
+def ingest_inline(monkeypatch, db_session):
+    from app.api.v1 import documents
+    from app.services.ingestion.pipeline import process_document
+
+    monkeypatch.setattr(
+        documents, "run_ingestion_job", lambda document_id: process_document(db_session, document_id)
+    )

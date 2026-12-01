@@ -13,3 +13,4 @@ python-multipart
 numpy
 faiss-cpu
 sentence-transformers
+httpx
