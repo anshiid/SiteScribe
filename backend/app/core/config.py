@@ -17,6 +17,11 @@ class Settings(BaseSettings):
     secret_key: str
     jwt_algorithm: str = "HS256"
     access_token_minutes: int = 15
+    refresh_token_days: int = 7
+    invitation_hours: int = 48
+    frontend_url: str = "http://localhost:5173"
+    cors_origins: list[str] = ["http://localhost:5173"]
+    rate_limit_enabled: bool = True
     database_url: str = f"sqlite:///{(DATA_DIR / 'sitescribe.db').as_posix()}"
 
     llm_provider: str = "ollama"
