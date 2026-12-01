@@ -24,6 +24,9 @@ class Settings(BaseSettings):
     rate_limit_enabled: bool = True
     max_upload_mb: int = 15
     upload_dir: str = str(DATA_DIR / "uploads")
+    embedding_backend: str = "sentence-transformers"
+    embedding_model: str = "intfloat/multilingual-e5-small"
+    index_dir: str = str(DATA_DIR / "indexes")
     database_url: str = f"sqlite:///{(DATA_DIR / 'sitescribe.db').as_posix()}"
 
     llm_provider: str = "ollama"

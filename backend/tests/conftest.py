@@ -5,6 +5,8 @@ os.environ["SECRET_KEY"] = "test-secret-key-for-pytest-only-0123456789"
 os.environ["DATABASE_URL"] = "sqlite://"
 os.environ["RATE_LIMIT_ENABLED"] = "false"
 os.environ["UPLOAD_DIR"] = tempfile.mkdtemp(prefix="sitescribe-test-")
+os.environ["EMBEDDING_BACKEND"] = "hash"
+os.environ["INDEX_DIR"] = tempfile.mkdtemp(prefix="sitescribe-index-test-")
 
 import pytest
 from fastapi.testclient import TestClient
@@ -63,3 +65,11 @@ def make_user(db_session):
         return user
 
     return _make
+
+
+@pytest.fixture(autouse=True)
+def clean_search_indexes():
+    from app.services.retrieval import vector_store
+
+    vector_store.reset_all()
+    yield

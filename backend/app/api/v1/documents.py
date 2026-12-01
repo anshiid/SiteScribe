@@ -24,6 +24,7 @@ from app.services.ingestion.storage import (
     safe_filename,
     save_upload,
 )
+from app.services.retrieval.indexing import purge_document_index
 
 router = APIRouter(prefix="/projects/{project_id}/documents", tags=["documents"])
 
@@ -140,7 +141,7 @@ def delete_document(project_id: int, document_id: int, db: DbSession, user: User
     project = get_accessible_project(db, user, project_id)
     document = _get_document(db, project, document_id)
     stored_path = document.stored_path
-    db.execute(delete(DocumentChunk).where(DocumentChunk.document_id == document.id))
+    purge_document_index(db, document.id)
     db.delete(document)
     db.commit()
     delete_file(stored_path)

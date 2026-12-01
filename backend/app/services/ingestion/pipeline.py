@@ -1,6 +1,5 @@
 import logging
 
-from sqlalchemy import delete
 from sqlalchemy.orm import Session
 
 from app.core.timeutil import utcnow
@@ -9,6 +8,8 @@ from app.db.session import SessionLocal
 from app.services.ingestion.chunking import chunk_text, normalize_text
 from app.services.ingestion.extractors import ExtractionError, extract
 from app.services.ingestion.storage import absolute_path
+from app.services.retrieval.embeddings import EmbeddingUnavailable
+from app.services.retrieval.indexing import index_chunks, purge_document_index
 
 logger = logging.getLogger(__name__)
 
@@ -21,7 +22,7 @@ def _mark_failed(db: Session, document_id: int, message: str) -> None:
     document = db.get(Document, document_id)
     if document is None:
         return
-    db.execute(delete(DocumentChunk).where(DocumentChunk.document_id == document_id))
+    purge_document_index(db, document_id)
     document.status = "failed"
     document.error = message
     document.chunk_count = 0
@@ -39,30 +40,34 @@ def process_document(db: Session, document_id: int) -> None:
 
     try:
         extracted = extract(absolute_path(document.stored_path), document.file_type)
-        db.execute(delete(DocumentChunk).where(DocumentChunk.document_id == document.id))
-        count = 0
+        chunks: list[DocumentChunk] = []
         for page_number, text in extracted.pages:
             for piece in chunk_text(normalize_text(text)):
-                db.add(
+                chunks.append(
                     DocumentChunk(
                         document_id=document.id,
                         project_id=document.project_id,
                         workspace_id=document.workspace_id,
-                        chunk_index=count,
+                        chunk_index=len(chunks),
                         page_number=page_number,
                         text=piece,
                     )
                 )
-                count += 1
-        if count == 0:
+        if not chunks:
             raise ExtractionError(NO_TEXT_MESSAGE)
+
+        purge_document_index(db, document.id)
+        db.add_all(chunks)
+        db.flush()
+        index_chunks(db, chunks)
+
         document.status = "ready"
         document.page_count = extracted.page_count
-        document.chunk_count = count
+        document.chunk_count = len(chunks)
         document.error = None
         document.processed_at = utcnow()
         db.commit()
-    except ExtractionError as exc:
+    except (ExtractionError, EmbeddingUnavailable) as exc:
         db.rollback()
         _mark_failed(db, document_id, str(exc))
     except Exception:
