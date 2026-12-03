@@ -30,6 +30,7 @@ class Settings(BaseSettings):
     ollama_timeout_seconds: int = 180
     ifm_timeout_seconds: int = 60
     min_vector_score: float = 0.0
+    ollama_reasoning_effort: str = "none"
     database_url: str = f"sqlite:///{(DATA_DIR / 'sitescribe.db').as_posix()}"
 
     llm_provider: str = "ollama"

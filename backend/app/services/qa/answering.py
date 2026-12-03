@@ -1,3 +1,4 @@
+import json
 import re
 from dataclasses import dataclass, field
 
@@ -6,7 +7,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.db.models import Project, User, Workspace
 from app.llm.router import run_chat
-from app.services.qa.prompts import build_messages
+from app.services.qa.prompts import ANSWER_SCHEMA, build_messages
 from app.services.retrieval.search import SearchHit, hybrid_search
 
 NOT_FOUND_MESSAGE = "I couldn't find this in the project documents."
@@ -38,6 +39,21 @@ def citation_label(hit: SearchHit) -> str:
     return f"{filename}, p. {page}" if page else filename
 
 
+def _parse_structured(text: str) -> dict | None:
+    candidates = [text]
+    match = re.search(r"\{.*\}", text, re.DOTALL)
+    if match:
+        candidates.append(match.group(0))
+    for candidate in candidates:
+        try:
+            data = json.loads(candidate)
+        except ValueError:
+            continue
+        if isinstance(data, dict) and isinstance(data.get("found"), bool):
+            return data
+    return None
+
+
 def answer_question(
     db: Session,
     project: Project,
@@ -67,8 +83,9 @@ def answer_question(
         task_weight="heavy",
         messages=messages,
         prefer=prefer,
-        temperature=0.1,
-        max_tokens=600,
+        temperature=0.0,
+        max_tokens=700,
+        json_schema=ANSWER_SCHEMA,
     )
     meta = {
         "retrieved": len(used),
@@ -79,9 +96,22 @@ def answer_question(
     }
 
     text = result.text.strip()
-    if not text or text.upper().startswith("NOT_FOUND"):
+    data = _parse_structured(text)
+    if data is not None:
+        found = data["found"]
+        answer_text = str(data.get("answer") or "").strip()
+        ids = data.get("source_ids") or []
+        declared = [i for i in ids if isinstance(i, int) and not isinstance(i, bool)]
+    else:  # a plain-text reply from a model that ignored the JSON format
+        found = not text.upper().startswith("NOT_FOUND")
+        answer_text = text
+        declared = []
+
+    cited = declared + [int(n) for n in CITATION.findall(answer_text)]
+    markers = sorted({m for m in cited if 1 <= m <= len(used)})
+    if not (found and answer_text and markers):
+        # An answer that cites no real source is never shown.
         return Answer(NOT_FOUND_MESSAGE, found=False, grounded=False, **meta)
 
-    markers = sorted({int(n) for n in CITATION.findall(text) if 1 <= int(n) <= len(used)})
     citations = [Citation(marker, used[marker - 1]) for marker in markers]
-    return Answer(text, found=True, grounded=bool(citations), citations=citations, **meta)
+    return Answer(answer_text, found=True, grounded=True, citations=citations, **meta)

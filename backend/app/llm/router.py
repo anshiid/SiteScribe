@@ -18,13 +18,20 @@ class AllProvidersFailed(Exception):
         self.attempts = attempts
 
 
+def _is_thinking_model(name: str) -> bool:
+    lowered = name.lower()
+    return "qwen3" in lowered and "instruct" not in lowered
+
+
 def build_ollama() -> OpenAICompatibleProvider:
+    thinking = _is_thinking_model(settings.ollama_model)
     return OpenAICompatibleProvider(
         "ollama",
         settings.ollama_base_url,
         settings.ollama_model,
         timeout=settings.ollama_timeout_seconds,
-        no_think="qwen3" in settings.ollama_model.lower(),
+        no_think=thinking,
+        reasoning_effort=(settings.ollama_reasoning_effort or None) if thinking else None,
     )
 
 

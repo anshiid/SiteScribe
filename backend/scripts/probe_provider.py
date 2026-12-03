@@ -16,6 +16,17 @@ def _target(name: str):
 
 
 def _post(base, headers, payload):
+    name = payload["model"].lower()
+    if "qwen3" in name and "instruct" not in name:
+        # Same treatment as the app for the thinking variant of Qwen3.
+        messages = [dict(m) for m in payload["messages"]]
+        messages[-1]["content"] += "\n\n/no_think"
+        payload = {
+            **payload,
+            "messages": messages,
+            "max_tokens": max(payload.get("max_tokens", 0), 600),
+            "reasoning_effort": "none",
+        }
     started = time.perf_counter()
     response = httpx.post(
         f"{base.rstrip('/')}/chat/completions", json=payload, headers=headers, timeout=180

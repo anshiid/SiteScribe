@@ -14,9 +14,11 @@ class FakeProvider:
         self.reply = reply
         self.error = error
         self.calls = []
+        self.options = {}
 
     def chat(self, messages, **kwargs):
         self.calls.append(messages)
+        self.options = kwargs
         if self.error:
             raise LLMError(self.error)
         return LLMResult(text=self.reply, provider=self.name, model=self.model, latency_ms=5)
@@ -109,14 +111,13 @@ def test_empty_project_skips_the_model(client, setup, fakes):
     assert ollama.calls == []
 
 
-def test_invalid_citation_markers_are_ignored(client, setup, fakes):
+def test_answer_without_a_valid_citation_is_not_shown(client, setup, fakes):
     ollama, _ = fakes
     ollama.reply = "Something unsupported [7]."
     token, project_id = setup
     seed(client, token, project_id)
     body = ask(client, token, project_id).json()
-    assert body["found"] is True
-    assert body["grounded"] is False
+    assert body["found"] is False
     assert body["citations"] == []
 
 
@@ -220,3 +221,41 @@ def test_usage_summary_counts_calls(client, make_user, fakes):
     assert rows[0]["provider"] == "ollama"
     assert rows[0]["calls"] == 1
     assert rows[0]["successes"] == 1
+
+
+def test_structured_answer_is_parsed(client, setup, fakes):
+    ollama, _ = fakes
+    ollama.reply = '{"found": true, "answer": "Delayed by two weeks.", "source_ids": [1]}'
+    token, project_id = setup
+    seed(client, token, project_id)
+    body = ask(client, token, project_id).json()
+    assert body["found"] is True
+    assert body["answer"] == "Delayed by two weeks."
+    assert body["citations"][0]["filename"] == "delays.txt"
+    assert "json_schema" in ollama.options
+
+
+def test_structured_not_found(client, setup, fakes):
+    ollama, _ = fakes
+    ollama.reply = '{"found": false, "answer": "", "source_ids": []}'
+    token, project_id = setup
+    seed(client, token, project_id)
+    body = ask(client, token, project_id).json()
+    assert body["found"] is False
+    assert body["citations"] == []
+
+
+def test_structured_answer_citing_an_unknown_source_is_rejected(client, setup, fakes):
+    ollama, _ = fakes
+    ollama.reply = '{"found": true, "answer": "Made up.", "source_ids": [9]}'
+    token, project_id = setup
+    seed(client, token, project_id)
+    assert ask(client, token, project_id).json()["found"] is False
+
+
+def test_reasoning_text_without_citations_is_not_shown(client, setup, fakes):
+    ollama, _ = fakes
+    ollama.reply = "Hmm, let me think about this. The sources do not mention it."
+    token, project_id = setup
+    seed(client, token, project_id)
+    assert ask(client, token, project_id).json()["found"] is False
