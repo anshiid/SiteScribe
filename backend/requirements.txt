@@ -14,3 +14,4 @@ numpy
 faiss-cpu
 sentence-transformers
 httpx
+dateparser
