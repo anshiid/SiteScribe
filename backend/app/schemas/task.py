@@ -64,6 +64,7 @@ class ExtractRequest(BaseModel):
 class RunOut(BaseModel):
     id: int
     document_id: int
+    kind: str = "tasks"
     status: str
     provider: str | None
     model: str | None
