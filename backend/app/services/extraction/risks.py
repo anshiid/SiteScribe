@@ -19,7 +19,7 @@ from app.llm.router import AllProvidersFailed, ExternalAIDisabled, run_chat
 from app.services.extraction.owners import match_owner
 from app.services.extraction.risk_prompts import RISK_SCHEMA, build_messages
 from app.services.extraction.tasks import _fail, _load_json, _similar
-from app.services.extraction.verify import name_supported, quote_supported
+from app.services.extraction.verify import has_risk_language, name_supported, quote_supported
 
 logger = logging.getLogger(__name__)
 
@@ -50,7 +50,7 @@ def _clean_item(item: dict, chunk: DocumentChunk) -> RiskCandidate | None:
     """Validate one risk against its source text. None means it was dropped."""
     title = str(item.get("title") or "").strip()[:300]
     quote = str(item.get("quote") or "").strip()
-    if not title or not quote_supported(quote, chunk.text):
+    if not title or not quote_supported(quote, chunk.text) or not has_risk_language(quote):
         return None
     owner = str(item.get("owner") or "").strip()[:120]
     if owner and not name_supported(owner, chunk.text):
@@ -176,3 +176,4 @@ def run_risk_extraction_job(run_id: int, prefer: str) -> None:
     """Entry point for background tasks: uses its own database session."""
     with SessionLocal() as db:
         run_risk_extraction(db, run_id, prefer)
+

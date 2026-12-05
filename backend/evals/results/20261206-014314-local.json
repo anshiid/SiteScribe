@@ -1,0 +1,47 @@
+{
+  "risks": {
+    "matched": 5,
+    "predicted": 8,
+    "gold": 5,
+    "precision": 0.625,
+    "recall": 1.0,
+    "f1": 0.769,
+    "category_accuracy": 1.0,
+    "severity_accuracy": 1.0,
+    "details": [
+      {
+        "document": "kickoff_meeting_2026-11-02.txt",
+        "run_status": "done",
+        "dropped": 0,
+        "missed": [],
+        "extra": [
+          "Site survey delay impacting excavation start"
+        ]
+      },
+      {
+        "document": "procurement_update_2026-11-16.docx",
+        "run_status": "done",
+        "dropped": 0,
+        "missed": [],
+        "extra": [
+          "Steel frame erection dependent on delivery",
+          "Safety induction training scheduled but not confirmed completed"
+        ]
+      },
+      {
+        "document": "safety_inspection_report_2026-11-23.pdf",
+        "run_status": "done",
+        "dropped": 0,
+        "missed": [],
+        "extra": []
+      },
+      {
+        "document": "weekly_progress_2026-11-30.md",
+        "run_status": "done",
+        "dropped": 0,
+        "missed": [],
+        "extra": []
+      }
+    ]
+  }
+}

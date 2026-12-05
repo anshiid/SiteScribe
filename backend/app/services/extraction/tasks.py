@@ -21,7 +21,7 @@ from app.db.models import (
 from app.db.session import SessionLocal
 from app.llm.router import AllProvidersFailed, ExternalAIDisabled, run_chat
 from app.services.extraction.dates import resolve_due
-from app.services.extraction.owners import match_owner, normalize_name
+from app.services.extraction.owners import match_owner, normalize_name, owner_from_text
 from app.services.extraction.prompts import TASK_SCHEMA, build_messages
 from app.services.extraction.verify import name_supported, phrase_supported, quote_supported
 
@@ -163,12 +163,14 @@ def _extract(db: Session, run: ExtractionRun, prefer: str, reference: date) -> N
         if any(_similar(candidate.title, candidate.owner, t.title, t.owner_name) for t in kept):
             continue
         owner = match_owner(candidate.owner, members)
+        if owner is None and not candidate.owner:
+            owner = owner_from_text(candidate.quote, members)
         db.add(
             Task(
                 workspace_id=run.workspace_id,
                 project_id=run.project_id,
                 title=candidate.title,
-                owner_name=candidate.owner or None,
+                owner_name=candidate.owner or (owner.full_name if owner else None),
                 owner_user_id=owner.id if owner else None,
                 due_date=resolve_due(candidate.due_text, reference),
                 due_text=candidate.due_text or None,
@@ -208,3 +210,4 @@ def run_extraction_job(run_id: int, prefer: str, reference: date) -> None:
     """Entry point for background tasks: uses its own database session."""
     with SessionLocal() as db:
         run_extraction(db, run_id, prefer, reference)
+

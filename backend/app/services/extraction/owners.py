@@ -18,3 +18,10 @@ def match_owner(name: str, members: list):
         if len(first) == 1:
             return first[0]
     return None
+
+
+def owner_from_text(text: str, members: list):
+    """When the model named nobody, accept a single project member named in the sentence."""
+    words = set(normalize_name(text).split())
+    named = [m for m in members if normalize_name(m.full_name).split(" ")[0] in words]
+    return named[0] if len(named) == 1 else None

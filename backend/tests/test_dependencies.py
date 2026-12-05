@@ -239,3 +239,35 @@ def test_provider_failure_marks_the_run_failed(client, setup, fake):
 
 def test_external_ai_is_refused_when_disabled(client, setup, fake):
     assert extract(client, setup, provider="external").status_code == 403
+
+
+def test_title_coverage_ignores_small_words_and_word_endings():
+    from app.services.extraction.verify import title_coverage
+
+    quote = "Piling work cannot start until the building permit is approved."
+    assert title_coverage("Start piling work", quote) == 1.0
+    assert title_coverage("Obtain the building permit approval", quote) == 0.75
+    assert title_coverage("Submit building permit application", quote) == 0.5
+    assert title_coverage("Order steel", quote) == 0.0
+
+
+def test_a_quote_that_does_not_mention_both_tasks_is_dropped(client, setup, fake):
+    fake.reply = reply({"task_id": setup.lighting, "depends_on_id": setup.ceiling, "quote": QUOTE})
+    extract(client, setup)
+    assert links(client, setup) == []
+    run = runs(client, setup)[0]
+    assert run["tasks_found"] == 0
+    assert run["dropped"] == 1
+
+
+def test_a_weaker_prerequisite_for_the_same_sentence_is_dropped(client, setup, fake):
+    weaker = make_task(client, setup.token, setup.project_id, "Finish ceiling work")
+    fake.reply = reply(
+        {"task_id": setup.electrical, "depends_on_id": setup.ceiling, "quote": QUOTE},
+        {"task_id": setup.electrical, "depends_on_id": weaker, "quote": QUOTE},
+    )
+    extract(client, setup)
+    found = links(client, setup)
+    assert len(found) == 1
+    assert found[0]["depends_on_task_id"] == setup.ceiling
+    assert runs(client, setup)[0]["dropped"] == 1

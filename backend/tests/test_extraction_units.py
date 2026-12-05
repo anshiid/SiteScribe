@@ -61,3 +61,13 @@ def test_parse_tasks_is_tolerant():
     assert parse_tasks('Here you go: {"tasks": []} thanks') == []
     assert parse_tasks("not json") is None
     assert parse_tasks('{"other": 1}') is None
+
+
+def test_owner_from_text_needs_exactly_one_member():
+    from app.services.extraction.owners import owner_from_text
+
+    members = [person(1, "Ahmed Khan"), person(2, "Sara Ali"), person(3, "Sara Hassan")]
+    assert owner_from_text("Ahmed will deliver the permit.", members).id == 1
+    assert owner_from_text("Sara will book the crane.", members) is None
+    assert owner_from_text("Ahmed will brief Sara.", members) is None
+    assert owner_from_text("Nobody is named here.", members) is None

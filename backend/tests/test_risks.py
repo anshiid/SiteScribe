@@ -217,3 +217,23 @@ def test_document_text_cannot_break_out_of_the_prompt(client, setup, fake):
     prompt = fake.calls[-1][-1]["content"]
     assert prompt.count("</text>") == 1
     assert prompt.count("<text>") == 1
+
+
+def test_risk_language_check():
+    from app.services.extraction.verify import has_risk_language
+
+    assert has_risk_language("Steel delivery may be delayed by two weeks because of port congestion.")
+    assert has_risk_language("The building permit has still not been approved, which blocks piling work.")
+    assert has_risk_language("The scaffolding lacks proper edge protection.")
+    assert not has_risk_language("Excavation can only start after the site survey is complete.")
+    assert not has_risk_language("Steel frame erection cannot begin until the steel delivery is complete.")
+    assert not has_risk_language("Omar will schedule safety induction training for all workers by 27 November 2026.")
+    assert has_risk_language("\u0645\u0631\u062d\u0628\u0627")  # non-English text is not judged yet
+
+
+def test_a_quote_without_any_problem_language_is_dropped(client, setup, fake):
+    plain = {**STEEL, "title": "Good weather risk", "quote": "The weather was good today."}
+    fake.reply = reply(STEEL, plain)
+    extract(client, setup)
+    assert [r["title"] for r in risks(client, setup)] == ["Steel delivery delay"]
+    assert runs(client, setup)[0]["dropped"] == 1

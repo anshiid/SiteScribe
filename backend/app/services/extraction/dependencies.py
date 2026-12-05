@@ -10,11 +10,13 @@ from app.llm.router import AllProvidersFailed, ExternalAIDisabled, run_chat
 from app.services.analysis.graph import active_edges, would_create_cycle
 from app.services.extraction.dependency_prompts import DEPENDENCY_SCHEMA, build_messages
 from app.services.extraction.tasks import _fail, _load_json
-from app.services.extraction.verify import quote_supported
+from app.services.extraction.verify import quote_supported, title_coverage
 
 logger = logging.getLogger(__name__)
 
 MAX_TASKS = 40  # keeps the task list inside a small model's context window
+MIN_TITLE_COVERAGE = 0.5  # the quote must mention most of both task titles
+CLOSE_MATCH = 0.2  # prerequisites this close to the best match are kept
 
 
 def parse_dependencies(text: str) -> list[dict] | None:
@@ -46,7 +48,8 @@ def _extract_dependencies(db: Session, run: ExtractionRun, prefer: str) -> None:
         .limit(MAX_TASKS)
     ).all()
     tasks = [(row.id, row.title) for row in rows]
-    known = {task_id for task_id, _ in tasks}
+    titles = dict(tasks)
+    known = set(titles)
 
     found: dict[tuple[int, int], str] = {}
     dropped = 0
@@ -69,6 +72,7 @@ def _extract_dependencies(db: Session, run: ExtractionRun, prefer: str) -> None:
             if items is None:
                 run.chunks_failed += 1
             else:
+                options: dict[tuple[int, str], list[tuple[int, float]]] = {}
                 for item in items:
                     first = _as_id(item.get("task_id"))
                     second = _as_id(item.get("depends_on_id"))
@@ -81,7 +85,20 @@ def _extract_dependencies(db: Session, run: ExtractionRun, prefer: str) -> None:
                     ):
                         dropped += 1
                         continue
-                    found.setdefault((first, second), quote)
+                    # The quoted sentence itself must talk about both tasks.
+                    coverage_first = title_coverage(titles[first], quote)
+                    coverage_second = title_coverage(titles[second], quote)
+                    if min(coverage_first, coverage_second) < MIN_TITLE_COVERAGE:
+                        dropped += 1
+                        continue
+                    options.setdefault((first, quote), []).append((second, coverage_second))
+                for (first, quote), candidates in options.items():
+                    best = max(score for _, score in candidates)
+                    for second, score in candidates:
+                        if score >= best - CLOSE_MATCH:
+                            found.setdefault((first, second), quote)
+                        else:
+                            dropped += 1
             run.chunks_processed += 1
             run.dropped = dropped
             db.commit()

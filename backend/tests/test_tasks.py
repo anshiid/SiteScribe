@@ -161,8 +161,8 @@ def test_invented_owner_and_deadline_are_removed(client, setup, fake):
     fake.reply = reply({**AHMED, "owner": "Zed", "due_text": "next century"})
     extract(client, setup)
     task = tasks(client, setup)[0]
-    assert task["owner_name"] is None
-    assert task["owner_user_id"] is None
+    assert task["owner_name"] == "Ahmed Khan"  # Zed was invented; Ahmed is named in the sentence
+    assert task["owner_user_id"] == setup.ahmed.id
     assert task["due_text"] is None
     assert task["due_date"] is None
 
@@ -274,3 +274,25 @@ def test_document_text_cannot_break_out_of_the_prompt(client, setup, fake):
     prompt = fake.calls[-1][-1]["content"]
     assert prompt.count("</text>") == 1
     assert prompt.count("<text>") == 1
+
+
+
+def test_missing_owner_is_taken_from_the_sentence_when_unambiguous(client, setup, fake):
+    fake.reply = reply({**AHMED, "owner": ""})
+    extract(client, setup)
+    task = tasks(client, setup)[0]
+    assert task["owner_user_id"] == setup.ahmed.id
+    assert task["owner_name"] == "Ahmed Khan"
+
+
+def test_two_names_in_one_sentence_are_not_guessed(client, setup, fake):
+    both = {
+        **AHMED,
+        "owner": "",
+        "quote": "Ahmed will deliver the permit by 15 December 2026. Sara to book the crane by Friday.",
+    }
+    fake.reply = reply(both)
+    extract(client, setup)
+    task = tasks(client, setup)[0]
+    assert task["owner_user_id"] is None
+    assert task["owner_name"] is None
