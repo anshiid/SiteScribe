@@ -1,0 +1,77 @@
+{
+  "search": {
+    "questions": 13,
+    "hit@1": 0.846,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr": 0.923,
+    "avg_ms": 43,
+    "details": [
+      {
+        "question": "How many floors will the tower have?",
+        "rank": 1,
+        "ms": 34
+      },
+      {
+        "question": "What is the approved budget for phase one?",
+        "rank": 1,
+        "ms": 43
+      },
+      {
+        "question": "When will the next meeting take place?",
+        "rank": 1,
+        "ms": 47
+      },
+      {
+        "question": "Who will submit the building permit application?",
+        "rank": 2,
+        "ms": 45
+      },
+      {
+        "question": "Which company is the steel supplier?",
+        "rank": 1,
+        "ms": 41
+      },
+      {
+        "question": "What is the value of the steel order?",
+        "rank": 1,
+        "ms": 47
+      },
+      {
+        "question": "Why may the steel delivery be delayed?",
+        "rank": 1,
+        "ms": 42
+      },
+      {
+        "question": "Who will schedule the safety induction training?",
+        "rank": 2,
+        "ms": 43
+      },
+      {
+        "question": "What safety problem was found with the east scaffolding?",
+        "rank": 1,
+        "ms": 45
+      },
+      {
+        "question": "Who carried out the safety inspection?",
+        "rank": 1,
+        "ms": 47
+      },
+      {
+        "question": "How much of the excavation is complete?",
+        "rank": 1,
+        "ms": 42
+      },
+      {
+        "question": "When did excavation actually start?",
+        "rank": 1,
+        "ms": 45
+      },
+      {
+        "question": "What is blocking the piling work?",
+        "rank": 1,
+        "ms": 43
+      }
+    ]
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "ask": {
+    "answerable_questions": 13,
+    "answer_accuracy": 1.0,
+    "citation_accuracy": 1.0,
+    "page_accuracy": 1.0,
+    "unanswerable_questions": 4,
+    "correct_refusal_rate": 1.0,
+    "errors": 0,
+    "avg_ms": 7420,
+    "details": [
+      {
+        "question": "How many floors will the tower have?",
+        "answerable": true,
+        "found": true,
+        "answer": "The tower will have 32 floors.[1]",
+        "ms": 32781,
+        "correct": true,
+        "cited_ok": true
+      },
+      {
+        "question": "What is the approved budget for phase one?",
+        "answerable": true,
+        "found": true,
+        "answer": "The approved budget for phase one is 4.2 million dirhams.[1]",
+        "ms": 6197,
+        "correct": true,
+        "cited_ok": true
+      },
+      {
+        "question": "When will the next meeting take place?",
+        "answerable": true,
+        "found": true,
+        "answer": "The next meeting will take place on 9 November 2026.[1]",
+        "ms": 6136,
+        "correct": true,
+        "cited_ok": true
+      },
+      {
+        "question": "Who will submit the building permit application?",
+        "answerable": true,
+        "found": true,
+        "answer": "Ahmed will submit the building permit application by 13 November 2026.[2]",
+        "ms": 6176,
+        "correct": true,
+        "cited_ok": true
+      },
+      {
+        "question": "Which company is the steel supplier?",
+        "answerable": true,
+        "found": true,
+        "answer": "Gulf Steel Trading [1]",
+        "ms": 5598,
+        "correct": true,
+        "cited_ok": true
+      },
+      {
+        "question": "What is the value of the steel order?",
+        "answerable": true,
+        "found": true,
+        "answer": "The value of the steel order is 1.8 million dirhams [1].",
+        "ms": 5787,
+        "correct": true,
+        "cited_ok": true
+      },
+      {
+        "question": "Why may the steel delivery be delayed?",
+        "answerable": true,
+        "found": true,
+        "answer": "The steel delivery may be delayed because of port congestion at Jebel Ali.[1]",
+        "ms": 5147,
+        "correct": true,
+        "cited_ok": true
+      },
+      {
+        "question": "Who will schedule the safety induction training?",
+        "answerable": true,
+        "found": true,
+        "answer": "Omar will schedule safety induction training for all workers by 27 November 2026.[2]",
+        "ms": 6710,
+        "correct": true,
+        "cited_ok": true
+      },
+      {
+        "question": "What safety problem was found with the east scaffolding?",
+        "answerable": true,
+        "found": true,
+        "answer": "The scaffolding on the east side lacks proper edge protection. This is a critical safety hazard and work in that area must stop until it is fixed. [1]",
+        "ms": 7376,
+        "correct": true,
+        "cited_ok": true,
+        "page_ok": true
+      },
+      {
+        "question": "Who carried out the safety inspection?",
+        "answerable": true,
+        "found": true,
+        "answer": "Eng. Khalid Mansour of the municipality safety department carried out the safety inspection [1].",
+        "ms": 6538,
+        "correct": true,
+        "cited_ok": true,
+        "page_ok": true
+      },
+      {
+        "question": "How much of the excavation is complete?",
+        "answerable": true,
+        "found": true,
+        "answer": "60 percent",
+        "ms": 5231,
+        "correct": true,
+        "cited_ok": true
+      },
+      {
+        "question": "When did excavation actually start?",
+        "answerable": true,
+        "found": true,
+        "answer": "Excavation started on 24 November 2026 [1].",
+        "ms": 6061,
+        "correct": true,
+        "cited_ok": true
+      },
+      {
+        "question": "What is blocking the piling work?",
+        "answerable": true,
+        "found": true,
+        "answer": "The building permit has still not been approved, which blocks piling work. [1]",
+        "ms": 6103,
+        "correct": true,
+        "cited_ok": true
+      },
+      {
+        "question": "What colour is the facade of the tower?",
+        "answerable": false,
+        "found": false,
+        "answer": "I couldn't find this in the project documents.",
+        "ms": 4898,
+        "refused": true
+      },
+      {
+        "question": "Who is the client's chief financial officer?",
+        "answerable": false,
+        "found": false,
+        "answer": "I couldn't find this in the project documents.",
+        "ms": 4421,
+        "refused": true
+      },
+      {
+        "question": "What was the weather like during the kickoff meeting?",
+        "answerable": false,
+        "found": false,
+        "answer": "I couldn't find this in the project documents.",
+        "ms": 5617,
+        "refused": true
+      },
+      {
+        "question": "How many workers does the electrical subcontractor employ?",
+        "answerable": false,
+        "found": false,
+        "answer": "I couldn't find this in the project documents.",
+        "ms": 5355,
+        "refused": true
+      }
+    ]
+  }
+}

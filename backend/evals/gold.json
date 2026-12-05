@@ -1,0 +1,60 @@
+﻿{
+  "project": {
+    "name": "Marina Heights Tower",
+    "members": ["Ahmed Khan", "Sara Ali", "Lina Haddad", "Omar Said"]
+  },
+  "documents": [
+    {"file": "kickoff_meeting_2026-11-02.txt", "doc_type": "meeting_notes", "date": "2026-11-02"},
+    {"file": "procurement_update_2026-11-16.docx", "doc_type": "meeting_notes", "date": "2026-11-16"},
+    {"file": "safety_inspection_report_2026-11-23.pdf", "doc_type": "document", "date": "2026-11-23"},
+    {"file": "weekly_progress_2026-11-30.md", "doc_type": "document", "date": "2026-11-30"}
+  ],
+  "tasks": [
+    {"document": "kickoff_meeting_2026-11-02.txt", "title": "Submit the building permit application", "owner": "Ahmed Khan", "due": "2026-11-13", "evidence": "Ahmed will submit the building permit application by 13 November 2026"},
+    {"document": "kickoff_meeting_2026-11-02.txt", "title": "Complete the site survey", "owner": "Sara Ali", "due": "2026-11-09", "evidence": "Sara will complete the site survey by 9 November 2026"},
+    {"document": "kickoff_meeting_2026-11-02.txt", "title": "Start excavation", "owner": "Sara Ali", "due": "2026-11-23", "evidence": "Sara will start excavation on 23 November 2026"},
+    {"document": "kickoff_meeting_2026-11-02.txt", "title": "Confirm the steel supplier", "owner": "Lina Haddad", "due": "2026-11-16", "evidence": "Lina will confirm the steel supplier by 16 November 2026"},
+    {"document": "kickoff_meeting_2026-11-02.txt", "title": "Prepare the site safety plan", "owner": "Omar Said", "due": "2026-11-20", "evidence": "Omar will prepare the site safety plan by 20 November 2026"},
+    {"document": "procurement_update_2026-11-16.docx", "title": "Place the steel order", "owner": "Lina Haddad", "due": "2026-11-20", "evidence": "Lina will place the steel order by 20 November 2026"},
+    {"document": "procurement_update_2026-11-16.docx", "title": "Receive the steel delivery on site", "owner": "Lina Haddad", "due": "2026-12-07", "evidence": "Lina will receive the steel delivery on site by 7 December 2026"},
+    {"document": "procurement_update_2026-11-16.docx", "title": "Begin steel frame erection", "owner": "Sara Ali", "due": "2026-12-14", "evidence": "Sara will begin steel frame erection on 14 December 2026"},
+    {"document": "procurement_update_2026-11-16.docx", "title": "Schedule safety induction training for all workers", "owner": "Omar Said", "due": "2026-11-27", "evidence": "Omar will schedule safety induction training for all workers by 27 November 2026"},
+    {"document": "safety_inspection_report_2026-11-23.pdf", "title": "Install edge protection on the east scaffolding", "owner": "Omar Said", "due": "2026-11-25", "evidence": "Omar will install edge protection on the east scaffolding by 25 November 2026"},
+    {"document": "safety_inspection_report_2026-11-23.pdf", "title": "Submit the corrected scaffold certificate to the inspector", "owner": "Sara Ali", "due": "2026-12-04", "evidence": "Sara will submit the corrected scaffold certificate to the inspector by 4 December 2026"},
+    {"document": "weekly_progress_2026-11-30.md", "title": "Obtain the building permit approval", "owner": "Ahmed Khan", "due": "2026-12-10", "evidence": "Ahmed will obtain the building permit approval by 10 December 2026"},
+    {"document": "weekly_progress_2026-11-30.md", "title": "Update the client on the permit status", "owner": "Ahmed Khan", "due": "2026-12-04", "evidence": "Ahmed will update the client on the permit status by 4 December 2026"},
+    {"document": "weekly_progress_2026-11-30.md", "title": "Finish excavation of the foundation level", "owner": "Sara Ali", "due": "2026-12-11", "evidence": "Sara will finish excavation of the foundation level by 11 December 2026"},
+    {"document": "weekly_progress_2026-11-30.md", "title": "Start piling work", "owner": "Sara Ali", "due": "2026-12-14", "evidence": "Sara will start piling work on 14 December 2026"}
+  ],
+  "risks": [
+    {"document": "kickoff_meeting_2026-11-02.txt", "title": "Permit approval may take up to six weeks", "category": "schedule", "severity": null, "evidence": "approval may take up to six weeks"},
+    {"document": "procurement_update_2026-11-16.docx", "title": "Steel delivery may be delayed by port congestion", "category": "schedule", "severity": null, "evidence": "port congestion at Jebel Ali"},
+    {"document": "safety_inspection_report_2026-11-23.pdf", "title": "East scaffolding lacks edge protection", "category": "safety", "severity": "high", "evidence": "lacks proper edge protection"},
+    {"document": "safety_inspection_report_2026-11-23.pdf", "title": "Workers found without helmets", "category": "safety", "severity": null, "evidence": "found without helmets"},
+    {"document": "weekly_progress_2026-11-30.md", "title": "Building permit not approved, blocking piling work", "category": "schedule", "severity": null, "evidence": "has still not been approved"}
+  ],
+  "dependencies": [
+    {"document": "kickoff_meeting_2026-11-02.txt", "task": "Start excavation", "depends_on": "Complete the site survey", "evidence": "Excavation can only start after the site survey is complete"},
+    {"document": "procurement_update_2026-11-16.docx", "task": "Begin steel frame erection", "depends_on": "Receive the steel delivery on site", "evidence": "Steel frame erection cannot begin until the steel delivery is complete"},
+    {"document": "weekly_progress_2026-11-30.md", "task": "Start piling work", "depends_on": "Obtain the building permit approval", "evidence": "Piling work cannot start until the building permit is approved"}
+  ],
+  "questions": [
+    {"question": "How many floors will the tower have?", "answer_contains": ["32 floors"], "source": "kickoff_meeting_2026-11-02.txt"},
+    {"question": "What is the approved budget for phase one?", "answer_contains": ["4.2 million"], "source": "kickoff_meeting_2026-11-02.txt"},
+    {"question": "When will the next meeting take place?", "answer_contains": ["9 november"], "source": "kickoff_meeting_2026-11-02.txt"},
+    {"question": "Who will submit the building permit application?", "answer_contains": ["ahmed"], "source": "kickoff_meeting_2026-11-02.txt"},
+    {"question": "Which company is the steel supplier?", "answer_contains": ["gulf steel trading"], "source": "procurement_update_2026-11-16.docx"},
+    {"question": "What is the value of the steel order?", "answer_contains": ["1.8 million"], "source": "procurement_update_2026-11-16.docx"},
+    {"question": "Why may the steel delivery be delayed?", "answer_contains": ["port congestion"], "source": "procurement_update_2026-11-16.docx"},
+    {"question": "Who will schedule the safety induction training?", "answer_contains": ["omar"], "source": "procurement_update_2026-11-16.docx"},
+    {"question": "What safety problem was found with the east scaffolding?", "answer_contains": ["edge protection"], "source": "safety_inspection_report_2026-11-23.pdf", "source_page": 1},
+    {"question": "Who carried out the safety inspection?", "answer_contains": ["khalid mansour"], "source": "safety_inspection_report_2026-11-23.pdf", "source_page": 2},
+    {"question": "How much of the excavation is complete?", "answer_contains": ["60 percent"], "source": "weekly_progress_2026-11-30.md"},
+    {"question": "When did excavation actually start?", "answer_contains": ["24 november"], "source": "weekly_progress_2026-11-30.md"},
+    {"question": "What is blocking the piling work?", "answer_contains": ["building permit"], "source": "weekly_progress_2026-11-30.md"},
+    {"question": "What colour is the facade of the tower?", "answer_contains": [], "source": null},
+    {"question": "Who is the client's chief financial officer?", "answer_contains": [], "source": null},
+    {"question": "What was the weather like during the kickoff meeting?", "answer_contains": [], "source": null},
+    {"question": "How many workers does the electrical subcontractor employ?", "answer_contains": [], "source": null}
+  ]
+}
