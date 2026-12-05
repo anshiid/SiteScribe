@@ -6,6 +6,7 @@ from app.api.v1 import (
     auth,
     dependencies,
     documents,
+    health,
     invitations,
     projects,
     risks,
@@ -24,5 +25,6 @@ api_router.include_router(ask.router)
 api_router.include_router(tasks.router)
 api_router.include_router(dependencies.router)
 api_router.include_router(risks.router)
+api_router.include_router(health.router)
 api_router.include_router(users.router)
 api_router.include_router(admin.router)
