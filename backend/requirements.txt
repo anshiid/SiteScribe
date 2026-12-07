@@ -15,3 +15,4 @@ faiss-cpu
 sentence-transformers
 httpx
 dateparser
+mcp
