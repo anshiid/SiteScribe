@@ -1,0 +1,46 @@
+import type { ReactNode } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { NavLink, useNavigate } from "react-router-dom";
+import { useAuth } from "../auth";
+import { PORTALS } from "../portals";
+import { Brand } from "./Brand";
+
+export function Shell({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
+  const { user, signOut } = useAuth();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  if (!user) return null;
+
+  async function leave() {
+    await signOut();
+    queryClient.clear();
+    navigate("/", { replace: true });
+  }
+
+  return (
+    <div className="shell">
+      <aside className="rail">
+        <Brand />
+        <nav aria-label="Main">
+          <NavLink to={`/${user.role}`} end>
+            Overview
+          </NavLink>
+        </nav>
+        <div className="rail-user">
+          <p className="rail-name">{user.full_name}</p>
+          <p className="rail-role">{PORTALS[user.role].short}</p>
+          <button type="button" className="link-button" onClick={leave}>
+            Sign out
+          </button>
+        </div>
+      </aside>
+      <main className="stage">
+        <header className="stage-head">
+          <h1>{title}</h1>
+          {subtitle ? <p>{subtitle}</p> : null}
+        </header>
+        {children}
+      </main>
+    </div>
+  );
+}
