@@ -1,0 +1,142 @@
+{
+  "name": "SiteScribe weekly digest",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "de6ae138-bfbe-42d2-af47-79944af42715",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8000/api/v1/auth/login/manager",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"email\": \"n8n.bot@example.com\", \"password\": \"CHANGE_ME\"}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "41351372-dcf4-4c9d-8fff-fc2e6758f935",
+      "name": "Login"
+    },
+    {
+      "parameters": {
+        "url": "http://127.0.0.1:8000/api/v1/digest",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Login').item.json.access_token }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "b948a932-998a-4fd2-9fc8-0fa441bf94fb",
+      "name": "Digest"
+    },
+    {
+      "parameters": {
+        "fromEmail": "anshidismail555@gmail.com",
+        "toEmail": "anshidismail555@gmail.com",
+        "subject": "SiteScribe SMTP Test",
+        "html": "{{ $json.text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        672,
+        0
+      ],
+      "id": "0fbcc96d-55c6-4b69-a1ed-4d803a1ee6fe",
+      "name": "Send an Email",
+      "webhookId": "23f35c54-d16e-41ac-ac5a-87aae72b7a95",
+      "credentials": {
+        "smtp": {
+          "id": "14InWLuUtojmCFaJ",
+          "name": "SMTP account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Login",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Login": {
+      "main": [
+        [
+          {
+            "node": "Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Digest": {
+      "main": [
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "7880a51a-7e72-413a-bc25-61c1215d8cd9",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "434767b7497f4474c57478f7d9287da64b2b2e7b6de4b7f8a8aedc0fdeadb738"
+  },
+  "nodeGroups": [],
+  "id": "k0IaAyD8RaoKLn3z",
+  "tags": []
+}

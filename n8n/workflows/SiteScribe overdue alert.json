@@ -1,0 +1,182 @@
+{
+  "name": "SiteScribe overdue alert",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "4003d9e5-20c1-4fc5-8cb1-4696cea64bdb",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8000/api/v1/auth/login/manager",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"email\": \"n8n.bot@example.com\", \"password\": \"CHANGE_ME\"}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "8ac9b2f9-933f-4032-b9f7-5aa1b39571a0",
+      "name": "Login"
+    },
+    {
+      "parameters": {
+        "url": "http://127.0.0.1:8000/api/v1/digest",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Login').item.json.access_token }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "20ad65a5-88c3-4de5-81fd-c403b1663c3a",
+      "name": "Digest"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "c69ebc7e-f792-4f27-bf73-47ce42648ed7",
+              "leftValue": "={{ $json.overdue_total }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        672,
+        0
+      ],
+      "id": "c3da73b5-9d21-483c-a986-5c683d7eec10",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "fromEmail": "anshidismail555@gmail.com",
+        "toEmail": "anshidismail555@gmail.com",
+        "subject": "SiteScribe - Overdue Tasks Alert",
+        "html": "={{ $json.text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        896,
+        -96
+      ],
+      "id": "8a9fe95e-4f3e-4e0c-850a-cfb2976aaa3a",
+      "name": "Send an Email",
+      "webhookId": "9c6c0bdc-e0eb-4e6a-8d6b-4545668a6b7e",
+      "credentials": {
+        "smtp": {
+          "id": "14InWLuUtojmCFaJ",
+          "name": "SMTP account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Login",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Login": {
+      "main": [
+        [
+          {
+            "node": "Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Digest": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "dbd3ef23-20b7-458b-bdcb-86b8534f3b2a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "434767b7497f4474c57478f7d9287da64b2b2e7b6de4b7f8a8aedc0fdeadb738"
+  },
+  "nodeGroups": [],
+  "id": "8ksS75ZxarFPFKxD",
+  "tags": []
+}
