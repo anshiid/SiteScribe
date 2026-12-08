@@ -38,11 +38,11 @@ export function LoginBox({ role, focused }: { role: Role; focused: boolean }) {
       </div>
       <div className="field">
         <label htmlFor={`${role}-email`}>Email</label>
-        <input id={`${role}-email`} type="email" autoComplete="username" autoFocus={focused} required value={email} onChange={(e) => setEmail(e.target.value)} />
+        <input id={`${role}-email`} type="email" name={role + "-email"} autoComplete="off" autoFocus={focused} required value={email} onChange={(e) => setEmail(e.target.value)} />
       </div>
       <div className="field">
         <label htmlFor={`${role}-password`}>Password</label>
-        <input id={`${role}-password`} type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+        <input id={`${role}-password`} type="password" name={role + "-secret"} autoComplete="new-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
       </div>
       {error ? (
         <p className="error" role="alert">
@@ -55,3 +55,4 @@ export function LoginBox({ role, focused }: { role: Role; focused: boolean }) {
     </form>
   );
 }
+
