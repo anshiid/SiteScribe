@@ -1,16 +1,25 @@
-import { Navigate, Route, Routes } from "react-router-dom";
-import { RequireRole } from "./auth";
+import { Navigate, Route, Routes, useParams } from "react-router-dom";
+import type { Role } from "./api";
+import { RequireRole, useAuth } from "./auth";
 import AcceptInvite from "./pages/AcceptInvite";
 import Landing from "./pages/Landing";
-import Login from "./pages/Login";
 import Overview from "./pages/Overview";
 import { ROLES } from "./portals";
+
+function LoginRoute() {
+  const { portal } = useParams();
+  const { user } = useAuth();
+  if (!portal || !(ROLES as string[]).includes(portal)) return <Navigate to="/" replace />;
+  const role = portal as Role;
+  if (user && user.role === role) return <Navigate to={`/${role}`} replace />;
+  return <Landing focus={role} />;
+}
 
 export default function App() {
   return (
     <Routes>
       <Route path="/" element={<Landing />} />
-      <Route path="/:portal/login" element={<Login />} />
+      <Route path="/:portal/login" element={<LoginRoute />} />
       <Route path="/accept-invite" element={<AcceptInvite />} />
       {ROLES.map((role) => (
         <Route

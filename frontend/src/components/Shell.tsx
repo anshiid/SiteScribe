@@ -4,6 +4,7 @@ import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth";
 import { PORTALS } from "../portals";
 import { Brand } from "./Brand";
+import { SiteScene } from "./SiteScene";
 
 export function Shell({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
   const { user, signOut } = useAuth();
@@ -35,11 +36,14 @@ export function Shell({ title, subtitle, children }: { title: string; subtitle?:
         </div>
       </aside>
       <main className="stage">
-        <header className="stage-head">
-          <h1>{title}</h1>
-          {subtitle ? <p>{subtitle}</p> : null}
-        </header>
-        {children}
+        <section className="banner">
+          <div>
+            <h1>{title}</h1>
+            {subtitle ? <p>{subtitle}</p> : null}
+          </div>
+          <SiteScene variant={user.role} className="banner-art" />
+        </section>
+        <div className="sheet">{children}</div>
       </main>
     </div>
   );
