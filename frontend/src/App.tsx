@@ -4,6 +4,7 @@ import { RequireRole, useAuth } from "./auth";
 import AcceptInvite from "./pages/AcceptInvite";
 import Landing from "./pages/Landing";
 import Overview from "./pages/Overview";
+import ProjectPage from "./pages/ProjectPage";
 import { ROLES } from "./portals";
 
 function LoginRoute() {
@@ -28,6 +29,17 @@ export default function App() {
           element={
             <RequireRole role={role}>
               <Overview />
+            </RequireRole>
+          }
+        />
+      ))}
+      {ROLES.map((role) => (
+        <Route
+          key={`${role}-project`}
+          path={`/${role}/projects/:projectId/:tab?`}
+          element={
+            <RequireRole role={role}>
+              <ProjectPage />
             </RequireRole>
           }
         />

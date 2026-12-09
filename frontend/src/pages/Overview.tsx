@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { api, type Digest, type DigestTask, type Role } from "../api";
+import { Link } from "react-router-dom"; import { api, type Digest, type DigestTask, type Role } from "../api";
 import { useAuth } from "../auth";
 import { Shell } from "../components/Shell";
 import { TowerGauge } from "../components/TowerGauge";
@@ -167,7 +167,7 @@ export default function Overview() {
             <li key={project.id} className="row">
               <TowerGauge score={project.score} status={project.status} />
               <div>
-                <h2>{project.name}</h2>
+                <h2><Link className="plain" to={`/${user?.role}/projects/${project.id}`}>{project.name}</Link></h2>
                 <p className="row-status">
                   {STATUS_LABEL[project.status]}
                   {project.score !== null ? `, score ${project.score} of 100` : ""}
@@ -201,3 +201,4 @@ export default function Overview() {
     </Shell>
   );
 }
+
