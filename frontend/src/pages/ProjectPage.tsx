@@ -1,4 +1,5 @@
 import "../project.css";
+import "../project2.css";
 import { useQuery } from "@tanstack/react-query";
 import { Link, Navigate, NavLink, useParams } from "react-router-dom";
 import { api } from "../api";
@@ -7,9 +8,14 @@ import { Shell } from "../components/Shell";
 import { TowerGauge } from "../components/TowerGauge";
 import { STATUS_LABEL } from "../labels";
 import type { Dependency, Health, Project, Risk, Task } from "../types";
+import { AssistantTab } from "./AssistantTab";
+import { DocumentsTab } from "./DocumentsTab";
 import { ReviewTab } from "./ReviewTab";
 import { RisksTab } from "./RisksTab";
 import { TasksTab } from "./TasksTab";
+import { TimelineTab } from "./TimelineTab";
+
+const TABS = ["tasks", "risks", "timeline", "documents", "assistant", "review"];
 
 function HealthBlock({ health }: { health: Health }) {
   return (
@@ -82,7 +88,7 @@ export default function ProjectPage() {
   if (!user || !valid) return <Navigate to="/" replace />;
   const base = `/${user.role}/projects/${id}`;
   const current = tab ?? "tasks";
-  if (!["tasks", "risks", "review"].includes(current) || (current === "review" && !isManager)) {
+  if (!TABS.includes(current) || (current === "review" && !isManager)) {
     return <Navigate to={`${base}/tasks`} replace />;
   }
   if (project.isError) {
@@ -105,6 +111,9 @@ export default function ProjectPage() {
       <nav className="tabs" aria-label="Project sections">
         <NavLink to={`${base}/tasks`}>Tasks</NavLink>
         <NavLink to={`${base}/risks`}>Risks</NavLink>
+        <NavLink to={`${base}/timeline`}>Timeline</NavLink>
+        <NavLink to={`${base}/documents`}>Documents</NavLink>
+        <NavLink to={`${base}/assistant`}>Assistant</NavLink>
         {isManager ? (
           <NavLink to={`${base}/review`}>
             Review
@@ -114,6 +123,9 @@ export default function ProjectPage() {
       </nav>
       {current === "tasks" ? <TasksTab projectId={id} isManager={isManager} userId={user.id} /> : null}
       {current === "risks" ? <RisksTab projectId={id} isManager={isManager} /> : null}
+      {current === "timeline" ? <TimelineTab projectId={id} /> : null}
+      {current === "documents" ? <DocumentsTab projectId={id} isManager={isManager} /> : null}
+      {current === "assistant" ? <AssistantTab projectId={id} /> : null}
       {current === "review" ? <ReviewTab projectId={id} /> : null}
     </Shell>
   );

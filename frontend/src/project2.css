@@ -1,0 +1,27 @@
+.key { display: inline-block; width: 12px; height: 12px; margin-right: 0.4rem; vertical-align: -1px; border: 1.5px solid var(--navy); background: var(--navy); }
+.key-late { background: var(--coral); }
+.key-risk { box-shadow: 0 0 0 2px var(--coral); }
+.legend { display: flex; flex-wrap: wrap; gap: 1.25rem; margin: 0 0 1rem; color: rgba(20, 33, 61, 0.85); }
+.timeline-scroll { overflow-x: auto; border: 2px solid var(--navy); border-radius: 10px; background: #fbf7ee; margin-bottom: 1rem; }
+.timeline-scroll svg { display: block; min-width: 820px; width: 100%; height: auto; }
+.timeline-scroll text { font-family: var(--body); }
+
+.chip-doc-ready { background: var(--navy); color: var(--cream); }
+.chip-doc-pending, .chip-doc-processing { border-style: dashed; }
+.chip-doc-failed { background: var(--coral); }
+.row-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.row-actions .button, .row-actions .button-ghost { padding: 0.6rem 1rem; font-size: 0.95rem; }
+.notice { padding: 0.75rem 1rem; border-left: 4px solid var(--coral); background: #fbf7ee; margin-bottom: 1rem; }
+
+.chat { display: grid; gap: 1rem; }
+.chat-log { display: grid; gap: 0.9rem; min-height: 6rem; }
+.bubble { max-width: 46rem; padding: 0.85rem 1.1rem; border-radius: 14px; white-space: pre-wrap; }
+.bubble-user { justify-self: end; background: var(--navy); color: var(--cream); border-bottom-right-radius: 4px; }
+.bubble-assistant { justify-self: start; background: #fbf7ee; border: 2px solid var(--navy); border-bottom-left-radius: 4px; }
+.bubble small { display: block; margin-top: 0.5rem; color: rgba(20, 33, 61, 0.75); }
+.action-card { margin-top: 0.75rem; padding: 0.75rem 0.9rem; border: 2px dashed var(--navy); border-radius: 10px; background: var(--cream); white-space: normal; }
+.action-card p { margin-bottom: 0.5rem; }
+.action-card .actions { margin: 0; }
+.chat-form { display: flex; gap: 0.75rem; }
+.chat-form input { flex: 1; font: inherit; padding: 0.8rem 0.95rem; background: #fbf7ee; border: 1.5px solid var(--navy); border-radius: 8px; color: var(--navy); }
+.starters { display: flex; flex-wrap: wrap; gap: 0.6rem; }

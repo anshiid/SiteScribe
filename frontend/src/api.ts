@@ -72,7 +72,7 @@ async function readBody(response: Response): Promise<unknown> {
 
 function send(path: string, init: RequestInit): Promise<Response> {
   const headers = new Headers(init.headers);
-  if (init.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
+  if (init.body && !(init.body instanceof FormData) && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
   if (accessToken) headers.set("Authorization", `Bearer ${accessToken}`);
   return fetch(path, { ...init, headers });
 }
@@ -138,3 +138,4 @@ export async function restoreSession(): Promise<User | null> {
   if (!(await refreshSession())) return null;
   return api<User>("/api/v1/auth/me");
 }
+
