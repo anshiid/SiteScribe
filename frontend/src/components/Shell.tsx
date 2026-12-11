@@ -27,6 +27,8 @@ export function Shell({ title, subtitle, children }: { title: string; subtitle?:
             Overview
           </NavLink>
         {user.role !== "member" ? <NavLink to={`/${user.role}/invitations`}>Invitations</NavLink> : null}
+        {user.role === "admin" ? <NavLink to="/admin/people">People</NavLink> : null}
+        {user.role === "admin" ? <NavLink to="/admin/ai-settings">AI settings</NavLink> : null}
         </nav>
         <div className="rail-user">
           <p className="rail-name">{user.full_name}</p>
