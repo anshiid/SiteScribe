@@ -11,12 +11,13 @@ import { STATUS_LABEL } from "../labels";
 import type { Dependency, Health, Project, Risk, Task } from "../types";
 import { AssistantTab } from "./AssistantTab";
 import { DocumentsTab } from "./DocumentsTab";
+import { MembersTab } from "../components/MembersTab";
 import { ReviewTab } from "./ReviewTab";
 import { RisksTab } from "./RisksTab";
 import { TasksTab } from "./TasksTab";
 import { TimelineTab } from "./TimelineTab";
 
-const TABS = ["tasks", "risks", "timeline", "documents", "assistant", "review"];
+const TABS = ["tasks", "risks", "timeline", "documents", "assistant", "members", "review"];
 
 function HealthBlock({ health }: { health: Health }) {
   return (
@@ -116,6 +117,7 @@ export default function ProjectPage() {
         <NavLink to={`${base}/timeline`}>Timeline</NavLink>
         <NavLink to={`${base}/documents`}>Documents</NavLink>
         <NavLink to={`${base}/assistant`}>Assistant</NavLink>
+        <NavLink to={`${base}/members`}>Members</NavLink>
         {isManager ? (
           <NavLink to={`${base}/review`}>
             Review
@@ -128,6 +130,7 @@ export default function ProjectPage() {
       {current === "timeline" ? <TimelineTab projectId={id} /> : null}
       {current === "documents" ? <DocumentsTab projectId={id} isManager={isManager} /> : null}
       {current === "assistant" ? <AssistantTab projectId={id} /> : null}
+      {current === "members" ? <MembersTab projectId={id} isManager={isManager} /> : null}
       {current === "review" ? <ReviewTab projectId={id} /> : null}
     </Shell>
   );
