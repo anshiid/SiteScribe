@@ -3,6 +3,7 @@ import type { Role } from "./api";
 import { RequireRole, useAuth } from "./auth";
 import AcceptInvite from "./pages/AcceptInvite";
 import Landing from "./pages/Landing";
+import Invitations from "./pages/Invitations";
 import Overview from "./pages/Overview";
 import ProjectPage from "./pages/ProjectPage";
 import { ROLES } from "./portals";
@@ -43,6 +44,9 @@ export default function App() {
             </RequireRole>
           }
         />
+      ))}
+      {(["admin", "manager"] as Role[]).map((role) => (
+        <Route key={`${role}-invitations`} path={`/${role}/invitations`} element={<RequireRole role={role}><Invitations /></RequireRole>} />
       ))}
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
