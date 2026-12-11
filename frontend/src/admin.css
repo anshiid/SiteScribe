@@ -1,0 +1,11 @@
+.tools { display: flex; justify-content: flex-end; margin: 0 0 1rem; }
+.button.quiet { background: transparent; color: var(--navy); border: 1px solid var(--navy); }
+.button.quiet:hover { background: rgba(20, 33, 61, 0.08); }
+.button.small { padding: 0.65rem 1.1rem; font-size: 0.92rem; }
+.form-card { background: #fffaf0; border: 1px solid rgba(20, 33, 61, 0.2); border-radius: 10px; padding: 1.25rem; margin: 0 0 1.25rem; color: var(--navy); display: grid; gap: 0.9rem; max-width: 42rem; }
+.form-card h2 { font-size: 1.25rem; }
+.form-card label { display: grid; gap: 0.3rem; font-weight: 600; font-size: 0.9rem; }
+.form-card input, .form-card select, .form-card textarea { font: 400 1rem/1.4 var(--body); color: var(--navy); background: #fff; border: 1px solid rgba(20, 33, 61, 0.35); border-radius: 6px; padding: 0.6rem 0.7rem; width: 100%; }
+.form-card textarea { min-height: 5.5rem; resize: vertical; }
+.form-card .error { color: var(--coral-ink); }
+.form-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; }

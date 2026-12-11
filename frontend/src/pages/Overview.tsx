@@ -3,6 +3,8 @@ import { Link } from "react-router-dom"; import { api, type Digest, type DigestT
 import { useAuth } from "../auth";
 import { Shell } from "../components/Shell";
 import { TowerGauge } from "../components/TowerGauge";
+import { NewProject } from "../components/ProjectForm";
+import { ArchivedProjects } from "../components/ArchivedProjects";
 
 const STATUS_LABEL: Record<string, string> = {
   green: "On track",
@@ -157,6 +159,7 @@ export default function Overview() {
           </button>
         </div>
       ) : null}
+      {user && user.role !== "member" ? <NewProject /> : null}
       {digest && user ? <Brief role={user.role} digest={digest} /> : null}
       {digest && digest.projects.length === 0 ? (
         <p className="empty">No projects yet. A manager can create one and add you as a member.</p>
@@ -198,6 +201,7 @@ export default function Overview() {
           ))}
         </ul>
       ) : null}
+    {user && user.role !== "member" ? <ArchivedProjects /> : null}
     </Shell>
   );
 }

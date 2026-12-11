@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, Navigate, NavLink, useParams } from "react-router-dom";
 import { api } from "../api";
 import { useAuth } from "../auth";
+import { ProjectSettings } from "../components/ProjectForm";
 import { Shell } from "../components/Shell";
 import { TowerGauge } from "../components/TowerGauge";
 import { STATUS_LABEL } from "../labels";
@@ -107,6 +108,7 @@ export default function ProjectPage() {
       <Link className="back plain" to={`/${user.role}`}>
         Back to overview
       </Link>
+      {isManager && project.data ? <ProjectSettings project={project.data} /> : null}
       {health.data ? <HealthBlock health={health.data} /> : null}
       <nav className="tabs" aria-label="Project sections">
         <NavLink to={`${base}/tasks`}>Tasks</NavLink>
