@@ -88,6 +88,8 @@ npm run dev                        # app on http://localhost:5173
 
 Run the tests with `pytest -q` in `backend` (184 tests) and `npm run build` in `frontend`.
 
+See [SECURITY.md](SECURITY.md) for the threat model and how to report a vulnerability.
+
 ## Known limitations
 
 - Arabic, audio transcription (Whisper) and OCR for scanned PDFs are planned, not implemented.
