@@ -83,3 +83,10 @@ def ingest_inline(monkeypatch, db_session):
     monkeypatch.setattr(
         documents, "run_ingestion_job", lambda document_id: process_document(db_session, document_id)
     )
+
+
+@pytest.fixture(autouse=True)
+def no_real_ocr(monkeypatch):
+    from app.services.ingestion import extractors
+
+    monkeypatch.setattr(extractors, "ocr_image", lambda image: "")

@@ -131,7 +131,7 @@ def test_pdf_without_text_fails_with_clear_message(client, setup):
     doc_id = upload(client, token, project_id, "scan.pdf", make_pdf(text=None)).json()["id"]
     detail = client.get(f"{doc_url(project_id)}/{doc_id}", headers=headers(token)).json()
     assert detail["status"] == "failed"
-    assert "OCR" in detail["error"]
+    assert "No readable text" in detail["error"]
 
 
 def test_corrupt_pdf_fails_cleanly(client, setup):

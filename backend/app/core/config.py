@@ -22,6 +22,9 @@ class Settings(BaseSettings):
     frontend_url: str = "http://localhost:5173"
     cors_origins: list[str] = ["http://localhost:5173"]
     rate_limit_enabled: bool = True
+    ocr_enabled: bool = True
+    ocr_dpi: int = 200
+    ocr_max_pages: int = 60
     max_upload_mb: int = 15
     upload_dir: str = str(DATA_DIR / "uploads")
     embedding_backend: str = "sentence-transformers"

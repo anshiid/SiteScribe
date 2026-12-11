@@ -16,3 +16,5 @@ sentence-transformers
 httpx
 dateparser
 mcp
+rapidocr
+onnxruntime

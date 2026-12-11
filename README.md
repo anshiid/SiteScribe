@@ -4,7 +4,7 @@ AI project intelligence for construction and engineering teams. SiteScribe reads
 
 ## What it does
 
-- **Document ingestion:** PDF, DOCX and text uploads are validated, chunked and indexed.
+- **Document ingestion:** PDF (scanned pages are read with OCR), DOCX and text uploads are validated, chunked and indexed.
 - **Cited Q&A:** hybrid search (multilingual e5 embeddings with FAISS, plus SQLite FTS5 keyword search, fused with reciprocal rank fusion). An answer without a valid citation is shown as "not found".
 - **Extraction with human review:** the AI proposes tasks, risks and dependencies with source quotes. A manager confirms or rejects each one. Only confirmed items count toward health scores and are visible to team members.
 - **Delay analysis and health score:** deadlines are resolved in code (not by the model), delays propagate through task dependencies, and the score is a transparent deduction table.
@@ -92,7 +92,7 @@ See [SECURITY.md](SECURITY.md) for the threat model and how to report a vulnerab
 
 ## Known limitations
 
-- Arabic, audio transcription (Whisper) and OCR for scanned PDFs are planned, not implemented.
+- Arabic and audio transcription (Whisper) are planned, not implemented. OCR for scanned PDFs (RapidOCR on CPU) is implemented, but its accuracy has not been evaluated.
 - The optional external AI provider (IFM) is implemented but has not been tested end to end.
 - The small local model sometimes misreads tool results in the agent; for exact numbers use the health and digest views.
 - Rate limiting is in memory and per process.

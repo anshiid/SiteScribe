@@ -14,7 +14,7 @@ from app.services.retrieval.indexing import index_chunks, purge_document_index
 logger = logging.getLogger(__name__)
 
 NO_TEXT_MESSAGE = (
-    "No readable text was found. Scanned documents need OCR, which is not enabled yet."
+    "No readable text was found in this document."
 )
 
 

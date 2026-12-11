@@ -1,8 +1,15 @@
+import logging
 from dataclasses import dataclass
 from pathlib import Path
 
+import numpy as np
 import pymupdf
 from docx import Document as DocxDocument
+
+from app.core.config import settings
+from app.services.ingestion.ocr import OcrUnavailable, ocr_image
+
+logger = logging.getLogger(__name__)
 
 MAX_PDF_PAGES = 500
 
@@ -15,10 +22,18 @@ class ExtractionError(Exception):
 class Extracted:
     pages: list[tuple[int | None, str]]
     page_count: int | None
+    ocr_pages: int = 0
+
+
+def _ocr_page(page: pymupdf.Page) -> str:
+    pix = page.get_pixmap(dpi=settings.ocr_dpi, colorspace=pymupdf.csRGB, alpha=False)
+    rgb = np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height, pix.width, 3)
+    return ocr_image(np.ascontiguousarray(rgb[:, :, ::-1]))
 
 
 def _extract_pdf(path: Path) -> Extracted:
     pages: list[tuple[int | None, str]] = []
+    ocr_pages = 0
     try:
         with pymupdf.open(path) as pdf:
             if pdf.needs_pass:
@@ -26,15 +41,29 @@ def _extract_pdf(path: Path) -> Extracted:
             if pdf.page_count > MAX_PDF_PAGES:
                 raise ExtractionError(f"PDFs are limited to {MAX_PDF_PAGES} pages.")
             total = pdf.page_count
+            ocr_available = settings.ocr_enabled
             for number, page in enumerate(pdf, start=1):
                 text = page.get_text("text")
+                if not text.strip() and ocr_available:
+                    if ocr_pages >= settings.ocr_max_pages:
+                        raise ExtractionError(
+                            f"Scanned PDFs are limited to {settings.ocr_max_pages} pages for OCR."
+                        )
+                    try:
+                        text = _ocr_page(page)
+                        ocr_pages += 1
+                    except OcrUnavailable:
+                        ocr_available = False
+                        text = ""
                 if text.strip():
                     pages.append((number, text))
     except ExtractionError:
         raise
     except Exception as exc:
         raise ExtractionError("Could not read this PDF.") from exc
-    return Extracted(pages, total)
+    if ocr_pages:
+        logger.info("OCR used on %s page(s) of %s", ocr_pages, path.name)
+    return Extracted(pages, total, ocr_pages)
 
 
 def _extract_docx(path: Path) -> Extracted:

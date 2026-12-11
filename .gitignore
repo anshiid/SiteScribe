@@ -12,3 +12,4 @@ data/
 *.log
 .ruff_cache/
 .pytest_cache/
+backend/evals/scanned/
