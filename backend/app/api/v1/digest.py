@@ -44,7 +44,7 @@ def digest(db: DbSession, user: CurrentUser, as_of: date | None = None):
     entries: list[DigestProject] = []
     for project in db.scalars(query.order_by(Project.id)).all():
         tasks, infos, links, risks = _load(db, project)
-        result = analyze(infos, [(l.task_id, l.depends_on_task_id) for l in links], risks, today)
+        result = analyze(infos, [(link.task_id, link.depends_on_task_id) for link in links], risks, today)
         owner_ids = {task.id: task.owner_user_id for task in tasks}
         emails: dict[int, str] = {}
         if show_emails:
@@ -52,7 +52,7 @@ def digest(db: DbSession, user: CurrentUser, as_of: date | None = None):
             if wanted:
                 emails = {u.id: u.email for u in db.scalars(select(User).where(User.id.in_(wanted)))}
 
-        def brief(info, days=None):
+        def brief(info, days=None, emails=emails, owner_ids=owner_ids):
             return DigestTask(
                 id=info.id,
                 title=info.title,

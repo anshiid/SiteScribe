@@ -43,7 +43,7 @@ class ProjectVectorStore:
                 return []
             query = np.ascontiguousarray(vector.reshape(1, -1), dtype="float32")
             scores, ids = self.index.search(query, k)
-        return [(int(i), float(s)) for i, s in zip(ids[0], scores[0]) if i != -1]
+        return [(int(i), float(s)) for i, s in zip(ids[0], scores[0], strict=False) if i != -1]
 
     def save(self) -> None:
         directory = _dir()

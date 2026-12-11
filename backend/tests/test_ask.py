@@ -122,7 +122,7 @@ def test_answer_without_a_valid_citation_is_not_shown(client, setup, fakes):
 
 
 def test_ask_requires_project_access(client, make_user, setup, fakes):
-    token, project_id = setup
+    _token, project_id = setup
     make_user("outsider@example.com", "member")
     outsider = token_for(client, "member", "outsider@example.com")
     assert ask(client, outsider, project_id).status_code == 404
@@ -140,7 +140,7 @@ def test_document_text_cannot_break_out_of_the_prompt(client, setup, fakes):
 
 
 def test_external_ai_not_used_unless_workspace_allows(client, setup, fakes, external_ready):
-    ollama, ifm = fakes
+    _ollama, ifm = fakes
     external_ready(False)
     token, project_id = setup
     seed(client, token, project_id)
@@ -149,7 +149,7 @@ def test_external_ai_not_used_unless_workspace_allows(client, setup, fakes, exte
 
 
 def test_hybrid_uses_external_when_allowed(client, setup, fakes, external_ready):
-    ollama, ifm = fakes
+    ollama, _ifm = fakes
     external_ready(True)
     token, project_id = setup
     seed(client, token, project_id)
@@ -160,7 +160,7 @@ def test_hybrid_uses_external_when_allowed(client, setup, fakes, external_ready)
 
 
 def test_falls_back_to_local_and_logs_both_attempts(client, setup, fakes, external_ready, db_session):
-    ollama, ifm = fakes
+    _ollama, ifm = fakes
     ifm.error = "ifm returned HTTP 503"
     external_ready(True)
     token, project_id = setup

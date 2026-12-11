@@ -123,7 +123,7 @@ def main() -> None:
     for label, check in CHECKS:
         try:
             ok, detail = check(base, model, headers)
-        except Exception as exc:  # report, never crash the whole probe
+        except Exception as exc:  # noqa: BLE001 - report, never crash the whole probe
             ok, detail = False, f"{type(exc).__name__}"
         print(f"{'PASS' if ok else 'FAIL'}  {label:<20} {detail}")
 

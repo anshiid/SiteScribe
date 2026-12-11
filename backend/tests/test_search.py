@@ -77,7 +77,7 @@ def test_search_is_scoped_to_project(client, setup):
 
 
 def test_search_requires_project_access(client, make_user, setup):
-    token, project_id = setup
+    _token, project_id = setup
     make_user("outsider@example.com", "member")
     outsider = token_for(client, "member", "outsider@example.com")
     assert search(client, outsider, project_id, "anything here").status_code == 404

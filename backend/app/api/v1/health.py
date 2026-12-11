@@ -66,7 +66,7 @@ def project_health(
     project = get_accessible_project(db, user, project_id)
     today = as_of or date.today()
     _, infos, links, risks = _load(db, project)
-    result = analyze(infos, [(l.task_id, l.depends_on_task_id) for l in links], risks, today)
+    result = analyze(infos, [(link.task_id, link.depends_on_task_id) for link in links], risks, today)
     return HealthOut(
         as_of=today,
         status=result.status,
@@ -120,8 +120,8 @@ def project_timeline(
         end=dated[-1].due_date if dated else None,
         items=items,
         edges=[
-            TimelineEdge(id=l.id, task_id=l.task_id, depends_on_task_id=l.depends_on_task_id)
-            for l in links
+            TimelineEdge(id=link.id, task_id=link.task_id, depends_on_task_id=link.depends_on_task_id)
+            for link in links
         ],
         undated_task_ids=sorted(task.id for task in tasks if task.due_date is None),
     )

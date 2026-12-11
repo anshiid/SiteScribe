@@ -1,3 +1,4 @@
+import contextlib
 import hashlib
 import re
 import uuid
@@ -30,10 +31,8 @@ def absolute_path(relative_path: str) -> Path:
 
 
 def delete_file(relative_path: str) -> None:
-    try:
+    with contextlib.suppress(ValueError, OSError):
         absolute_path(relative_path).unlink(missing_ok=True)
-    except (ValueError, OSError):
-        pass
 
 
 def safe_filename(name: str) -> str:

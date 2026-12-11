@@ -17,9 +17,7 @@ target_metadata = Base.metadata
 
 def include_object(obj, name, type_, reflected, compare_to):
     # The full-text search tables are created by the app, not by migrations.
-    if type_ == "table" and name.startswith("chunk_fts"):
-        return False
-    return True
+    return not (type_ == "table" and name.startswith("chunk_fts"))
 
 
 def run_migrations_offline() -> None:

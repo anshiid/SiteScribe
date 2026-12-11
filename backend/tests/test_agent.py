@@ -109,7 +109,7 @@ def test_write_tools_wait_for_confirmation(client, setup, install):
     done = confirm(client, setup, action["id"])
     assert done.status_code == 200
     assert done.json()["status"] == "executed"
-    created = [t for t in client.get(f"{base(setup)}/tasks", headers=headers(setup.token)).json() if t["title"] == "Order cement"][0]
+    created = next(t for t in client.get(f"{base(setup)}/tasks", headers=headers(setup.token)).json() if t["title"] == "Order cement")
     assert created["owner_user_id"] == setup.ahmed.id
     assert created["due_date"] == "2026-12-20"
     assert confirm(client, setup, action["id"]).status_code == 409

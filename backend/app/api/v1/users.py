@@ -8,9 +8,12 @@ from app.schemas.user import UserAdminOut, UserStatusUpdate
 
 router = APIRouter(prefix="/users", tags=["users"])
 
+ManagerOrAdmin = Depends(require_roles(Role.ADMIN, Role.MANAGER))
+AdminOnly = Depends(require_roles(Role.ADMIN))
+
 
 @router.get("", response_model=list[UserAdminOut])
-def list_users(db: DbSession, user: User = Depends(require_roles(Role.ADMIN, Role.MANAGER))):
+def list_users(db: DbSession, user: User = ManagerOrAdmin):
     query = select(User).where(User.workspace_id == user.workspace_id)
     if user.role == Role.MANAGER.value:
         query = query.where(User.role == Role.MEMBER.value, User.is_active.is_(True))
@@ -22,7 +25,7 @@ def set_user_status(
     user_id: int,
     body: UserStatusUpdate,
     db: DbSession,
-    admin: User = Depends(require_roles(Role.ADMIN)),
+    admin: User = AdminOnly,
 ):
     target = db.get(User, user_id)
     if target is None or target.workspace_id != admin.workspace_id:

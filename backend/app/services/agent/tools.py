@@ -152,7 +152,7 @@ def _get_project_health(ctx: ToolContext, args: dict) -> str:
 
     as_of = _date(args.get("as_of"), "as_of") or date.today()
     _, infos, links, risks = _load(ctx.db, ctx.project)
-    result = analyze(infos, [(l.task_id, l.depends_on_task_id) for l in links], risks, as_of)
+    result = analyze(infos, [(link.task_id, link.depends_on_task_id) for link in links], risks, as_of)
     if result.status == "no_data":
         return "There is no confirmed project data yet."
     lines = [

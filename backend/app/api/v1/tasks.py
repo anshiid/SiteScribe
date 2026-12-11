@@ -212,9 +212,8 @@ def update_task(
         raise HTTPException(404, "Task not found")
     data = body.model_dump(exclude_unset=True)
 
-    if user.role == Role.MEMBER.value:
-        if set(data) - {"status"} or task.owner_user_id != user.id or task.review_state != "confirmed":
-            raise HTTPException(403, "Team members can only update the status of their own tasks")
+    if user.role == Role.MEMBER.value and (set(data) - {"status"} or task.owner_user_id != user.id or task.review_state != "confirmed"):
+        raise HTTPException(403, "Team members can only update the status of their own tasks")
 
     for field in ("title", "status", "review_state"):
         if field in data and data[field] is None:

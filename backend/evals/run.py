@@ -368,8 +368,8 @@ def suite_dependencies(ctx, prefer):
             )
         ))
         predicted = [
-            (ctx.db.get(models.Task, l.task_id).title, ctx.db.get(models.Task, l.depends_on_task_id).title)
-            for l in links
+            (ctx.db.get(models.Task, link.task_id).title, ctx.db.get(models.Task, link.depends_on_task_id).title)
+            for link in links
         ]
         gold = [d for d in ctx.gold["dependencies"] if d["document"] == item["file"]]
         found = set()

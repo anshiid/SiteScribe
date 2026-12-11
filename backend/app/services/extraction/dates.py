@@ -16,7 +16,7 @@ def resolve_due(due_text: str, reference: date) -> date | None:
     }
     try:
         found = search_dates(text, settings=settings)
-    except Exception:
+    except Exception:  # noqa: BLE001 - any parser failure means no date found
         return None
     if not found:
         return None

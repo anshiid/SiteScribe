@@ -130,5 +130,5 @@ def accept_invitation(request: Request, body: AcceptInvitation, db: DbSession):
         db.commit()
     except IntegrityError:
         db.rollback()
-        raise HTTPException(409, "An account with this email already exists")
+        raise HTTPException(409, "An account with this email already exists") from None
     return user
