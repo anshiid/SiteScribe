@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from app.db import models
 
@@ -80,7 +80,7 @@ def test_expired_invitation_rejected(client, make_user, db_session):
     admin = token_for(client, "admin", "admin@example.com")
     created = send_invite(client, admin, "new@example.com")
     invitation = db_session.query(models.Invitation).one()
-    invitation.expires_at = datetime.now(timezone.utc) - timedelta(hours=1)
+    invitation.expires_at = datetime.now(UTC) - timedelta(hours=1)
     db_session.commit()
     assert accept(client, raw_token(created)).status_code == 400
 

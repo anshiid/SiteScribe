@@ -4,7 +4,14 @@ from sqlalchemy import case, delete, select
 from sqlalchemy.orm import Session
 
 from app.core.timeutil import utcnow
-from app.db.models import Document, DocumentChunk, ExtractionRun, Task, TaskDependency, Workspace
+from app.db.models import (
+    Document,
+    DocumentChunk,
+    ExtractionRun,
+    Task,
+    TaskDependency,
+    Workspace,
+)
 from app.db.session import SessionLocal
 from app.llm.router import AllProvidersFailed, ExternalAIDisabled, run_chat
 from app.services.analysis.graph import active_edges, would_create_cycle

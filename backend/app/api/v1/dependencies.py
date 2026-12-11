@@ -1,15 +1,28 @@
 from datetime import timedelta
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
-from sqlalchemy import select, update
+from sqlalchemy import select
 from sqlalchemy.orm import aliased
 
 from app.api.deps import CurrentUser, DbSession, require_roles
 from app.core.rate_limit import limiter
 from app.core.timeutil import utcnow
-from app.db.models import Document, ExtractionRun, Project, Role, Task, TaskDependency, User, Workspace
+from app.db.models import (
+    Document,
+    ExtractionRun,
+    Project,
+    Role,
+    Task,
+    TaskDependency,
+    User,
+    Workspace,
+)
 from app.llm.router import external_available
-from app.schemas.dependency import DependencyCreate, DependencyExtractRequest, DependencyOut
+from app.schemas.dependency import (
+    DependencyCreate,
+    DependencyExtractRequest,
+    DependencyOut,
+)
 from app.schemas.task import ReviewRequest, ReviewState, RunOut
 from app.services.access import get_accessible_project
 from app.services.analysis.graph import active_edges, would_create_cycle

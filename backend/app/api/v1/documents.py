@@ -10,7 +10,7 @@ from fastapi import (
     Request,
     UploadFile,
 )
-from sqlalchemy import delete, select
+from sqlalchemy import select
 
 from app.api.deps import CurrentUser, DbSession, require_roles
 from app.core.rate_limit import limiter

@@ -5,7 +5,11 @@ from sqlalchemy.orm import Session
 from app.db.models import DocumentChunk
 from app.services.retrieval import keyword
 from app.services.retrieval.embeddings import get_embedder
-from app.services.retrieval.vector_store import drop_store, get_existing_store, get_store
+from app.services.retrieval.vector_store import (
+    drop_store,
+    get_existing_store,
+    get_store,
+)
 
 BATCH_SIZE = 32
 

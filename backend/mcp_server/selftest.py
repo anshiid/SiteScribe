@@ -5,8 +5,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from mcp_server import tools  # noqa: E402
-from mcp_server.client import SiteScribeAPI  # noqa: E402
+from mcp_server import tools
+from mcp_server.client import SiteScribeAPI
 
 
 def main() -> None:

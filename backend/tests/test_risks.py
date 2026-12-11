@@ -3,7 +3,6 @@ from types import SimpleNamespace
 
 import pytest
 
-from app.db import models
 from app.llm import router as llm_router
 from app.services.extraction.risks import parse_risks, run_risk_extraction
 from tests.fakes import FakeProvider

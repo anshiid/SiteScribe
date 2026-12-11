@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import jwt
 
@@ -69,7 +69,7 @@ def test_expired_token_rejected(client, make_user):
         {
             "sub": str(user.id),
             "type": "access",
-            "exp": datetime.now(timezone.utc) - timedelta(minutes=1),
+            "exp": datetime.now(UTC) - timedelta(minutes=1),
         },
         settings.secret_key,
         algorithm=settings.jwt_algorithm,

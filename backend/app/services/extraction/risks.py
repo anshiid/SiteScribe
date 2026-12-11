@@ -19,7 +19,11 @@ from app.llm.router import AllProvidersFailed, ExternalAIDisabled, run_chat
 from app.services.extraction.owners import match_owner
 from app.services.extraction.risk_prompts import RISK_SCHEMA, build_messages
 from app.services.extraction.tasks import _fail, _load_json, _similar
-from app.services.extraction.verify import has_risk_language, name_supported, quote_supported
+from app.services.extraction.verify import (
+    has_risk_language,
+    name_supported,
+    quote_supported,
+)
 
 logger = logging.getLogger(__name__)
 

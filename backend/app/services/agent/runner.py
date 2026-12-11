@@ -7,7 +7,14 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.timeutil import utcnow
-from app.db.models import AgentAction, ChatMessage, ChatSession, Project, User, Workspace
+from app.db.models import (
+    AgentAction,
+    ChatMessage,
+    ChatSession,
+    Project,
+    User,
+    Workspace,
+)
 from app.llm.router import run_chat
 from app.services.agent.tools import (
     READ_TOOLS,

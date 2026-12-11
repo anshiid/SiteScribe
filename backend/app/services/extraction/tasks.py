@@ -23,7 +23,11 @@ from app.llm.router import AllProvidersFailed, ExternalAIDisabled, run_chat
 from app.services.extraction.dates import resolve_due
 from app.services.extraction.owners import match_owner, normalize_name, owner_from_text
 from app.services.extraction.prompts import TASK_SCHEMA, build_messages
-from app.services.extraction.verify import name_supported, phrase_supported, quote_supported
+from app.services.extraction.verify import (
+    name_supported,
+    phrase_supported,
+    quote_supported,
+)
 
 logger = logging.getLogger(__name__)
 

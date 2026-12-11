@@ -5,7 +5,10 @@ import pytest
 
 from app.llm import router as llm_router
 from app.services.analysis.graph import would_create_cycle
-from app.services.extraction.dependencies import parse_dependencies, run_dependency_extraction
+from app.services.extraction.dependencies import (
+    parse_dependencies,
+    run_dependency_extraction,
+)
 from tests.fakes import FakeProvider
 from tests.helpers import headers, token_for
 from tests.test_tasks import add_person, upload
