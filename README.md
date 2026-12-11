@@ -1,0 +1,101 @@
+# SiteScribe
+
+AI project intelligence for construction and engineering teams. SiteScribe reads project documents and meeting notes, extracts tasks, deadlines, owners, risks and dependencies, computes delays and an explainable health score, and answers questions with citations. It runs fully on your own machine with a local model, at zero cost.
+
+## What it does
+
+- **Document ingestion:** PDF, DOCX and text uploads are validated, chunked and indexed.
+- **Cited Q&A:** hybrid search (multilingual e5 embeddings with FAISS, plus SQLite FTS5 keyword search, fused with reciprocal rank fusion). An answer without a valid citation is shown as "not found".
+- **Extraction with human review:** the AI proposes tasks, risks and dependencies with source quotes. A manager confirms or rejects each one. Only confirmed items count toward health scores and are visible to team members.
+- **Delay analysis and health score:** deadlines are resolved in code (not by the model), delays propagate through task dependencies, and the score is a transparent deduction table.
+- **Agent with tools:** searches documents, lists tasks and risks, reads project health. Write actions are only proposed and need an explicit confirmation.
+- **Three roles, invite-only accounts:** administrator, project manager and team member, each with their own login page and dashboard.
+- **Automation:** a `/digest` endpoint feeds n8n workflows (weekly digest, daily overdue alert). An MCP server exposes the same data to MCP clients, read-only by default.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  UI["React + TypeScript (Vite)"] -->|"/api proxy"| API["FastAPI"]
+  API --> DB[("SQLite + Alembic")]
+  API --> ING["Ingestion: PyMuPDF, python-docx, chunking"]
+  API --> RET["Retrieval: e5 embeddings, FAISS, FTS5, RRF"]
+  API --> LLM["LLM layer: Ollama default, IFM optional"]
+  API --> EXT["Extraction: tasks, risks, dependencies"]
+  API --> ANA["Analysis: delays, health score, timeline"]
+  API --> AGT["Agent: JSON action loop, confirm-to-write"]
+  MCP["MCP server (stdio)"] -->|"REST"| API
+  N8N["n8n workflows"] -->|"/auth/login, /digest"| API
+```
+
+## Technology choices
+
+| Decision | Reason |
+| --- | --- |
+| Local Qwen3 4B Instruct via Ollama | Zero cost and privacy. The instruct variant answers directly; the hybrid variant leaked reasoning text. |
+| One OpenAI-compatible provider for Ollama and an optional external API | Both speak `/v1/chat/completions`. External AI is used only if a key exists and the workspace admin enabled it. |
+| Strict JSON schema output | Reliable parsing from a small model. |
+| Code checks instead of prompt rules | Evaluation showed telling a small model what not to report did not work; deterministic checks did. |
+| Human review states (suggested, confirmed, rejected) | AI output never affects scores or members until confirmed. |
+| Dates resolved with dateparser | Small models are poor at date arithmetic. |
+| Dependencies via numbered task ids | Avoids fuzzy name matching; loops are refused. |
+| Plain CSS design system | Full control of the look. |
+
+## Evaluation
+
+Measured on a small synthetic benchmark: 4 documents (TXT, DOCX, PDF, Markdown) for a fictional "Marina Heights Tower" project, with a hand-written answer key of 15 tasks, 5 risks, 3 dependencies and 17 questions (4 unanswerable). Model: Qwen3 4B Instruct via Ollama on a laptop with 4 GB VRAM. The risk-language word list was chosen after seeing these documents, so results on unseen text may be lower.
+
+| Suite | Result |
+| --- | --- |
+| Search | hit@1 0.846, hit@3 1.0, MRR 0.923 |
+| Q&A (about 7 s per answer) | answer, citation, page accuracy and correct refusal all 1.0 |
+| Task extraction | precision 1.0, recall 1.0, owner accuracy 1.0, due-date accuracy 1.0 |
+| Risk extraction | precision 1.0, recall 1.0 |
+| Dependency extraction | precision 1.0, recall 1.0 |
+
+Reproduce with `python -m evals.make_sample_data` then `python -m evals.run --suite all --provider local` (from `backend`).
+
+## Security design
+
+Argon2 password hashing, role-matched login portals with a generic failure message, 15-minute JWT access tokens held in memory only, refresh tokens in an httpOnly SameSite=Strict cookie with rotation and reuse detection, rate limits on login, upload, search, ask, agent and extraction, strict CORS, security headers, content-based upload checks (size limit, random file names, PDF page cap, DOCX zip-bomb check), every query scoped to workspace and project membership, and no prompts or answers in usage logs.
+
+## Run it locally (Windows, PowerShell)
+
+Requirements: Python 3.12, Node 22 or newer, Git and [Ollama](https://ollama.com).
+
+```powershell
+git clone https://github.com/anshiid/SiteScribe.git
+cd SiteScribe
+Copy-Item .env.example .env        # then set SECRET_KEY (64+ random characters)
+ollama pull qwen3:4b-instruct
+
+cd backend
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements-dev.txt
+alembic upgrade head
+python -m scripts.create_admin     # creates the first administrator
+uvicorn app.main:app --reload      # API on http://127.0.0.1:8000
+```
+
+In a second terminal:
+
+```powershell
+cd SiteScribe\frontend
+npm install
+npm run dev                        # app on http://localhost:5173
+```
+
+Run the tests with `pytest -q` in `backend` (184 tests) and `npm run build` in `frontend`.
+
+## Known limitations
+
+- Arabic, audio transcription (Whisper) and OCR for scanned PDFs are planned, not implemented.
+- The optional external AI provider (IFM) is implemented but has not been tested end to end.
+- The small local model sometimes misreads tool results in the agent; for exact numbers use the health and digest views.
+- Rate limiting is in memory and per process.
+- The frontend has a TypeScript build check but no automated tests yet.
+
+## Repository layout
+
+`backend/` FastAPI app, services, Alembic migrations, MCP server, evaluation harness and tests. `frontend/` React + TypeScript app. `n8n/workflows/` exported workflows (passwords replaced by `CHANGE_ME`).
