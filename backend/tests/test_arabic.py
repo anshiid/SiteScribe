@@ -78,3 +78,39 @@ def test_title_coverage_ignores_article_and_filler_words():
 
     assert title_coverage("الحصول على موافقة رخصة البناء", "قبل الموافقة على رخصة البناء") >= 0.7
     assert title_coverage("Receive the steel delivery on site", "until the steel delivery is complete") >= 0.4
+
+def test_hedged_sentences_are_detected():
+    from app.services.extraction.verify import is_hedged
+
+    assert is_hedged("Steel delivery may be delayed by two weeks")
+    assert is_hedged("Delivery could slip")
+    assert not is_hedged("Ahmed will submit the application by 5 May 2026")
+    assert is_hedged("قد يتأخر تسليم الحديد أسبوعين بسبب ازدحام الميناء")
+    assert not is_hedged("ستبدأ سارة أعمال الحفر في 23 نوفمبر 2026")
+
+
+def test_dependency_cue_required():
+    from app.services.extraction.verify import has_dependency_cue
+
+    assert has_dependency_cue("Excavation can only start after the site survey is complete")
+    assert has_dependency_cue("Piling work cannot start until the building permit is approved")
+    assert not has_dependency_cue("Ahmed will submit the building permit application by 13 November 2026")
+    assert has_dependency_cue("لا يمكن بدء أعمال الحفر إلا بعد اكتمال مسح الموقع")
+    assert has_dependency_cue("مما يعطل أعمال الخوازيق")
+    assert not has_dependency_cue("سيقدم أحمد طلب رخصة البناء بحلول 13 نوفمبر 2026")
+
+
+def test_refusal_follows_the_question_language():
+    from app.services.qa.answering import NOT_FOUND_MESSAGE, refusal
+
+    assert refusal("How many floors?") == NOT_FOUND_MESSAGE
+    arabic = refusal("كم طابقا سيكون في البرج؟")
+    assert arabic != NOT_FOUND_MESSAGE and "المشروع" in arabic
+
+
+def test_best_prerequisite_prefers_the_task_the_quote_names():
+    from app.services.extraction.dependencies import _best_prerequisite
+
+    titles = {1: "بدء أعمال الخوازيق", 2: "تقديم طلب رخصة البناء", 3: "الحصول على موافقة رخصة البناء"}
+    quote = "لا يمكن البدء في أعمال الخوازيق قبل الموافقة على رخصة البناء"
+    assert _best_prerequisite(1, quote, titles)[0] == 3

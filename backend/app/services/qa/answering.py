@@ -7,11 +7,17 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.db.models import Project, User, Workspace
 from app.llm.router import run_chat
+from app.services.arabic import is_mostly_arabic, not_found_message
 from app.services.qa.prompts import ANSWER_SCHEMA, build_messages
 from app.services.retrieval.search import SearchHit, hybrid_search
 
 NOT_FOUND_MESSAGE = "I couldn't find this in the project documents."
 CITATION = re.compile(r"\[(\d{1,2})\]")
+
+
+def refusal(question: str) -> str:
+    """The not-found message, in Arabic when the question is in Arabic."""
+    return not_found_message() if is_mostly_arabic(question) else NOT_FOUND_MESSAGE
 
 
 @dataclass
@@ -71,7 +77,7 @@ def answer_question(
             if hit.keyword_rank is not None or (hit.vector_score or 0.0) >= settings.min_vector_score
         ]
     if not hits:
-        return Answer(NOT_FOUND_MESSAGE, found=False, grounded=False)
+        return Answer(refusal(question), found=False, grounded=False)
 
     messages, used = build_messages(question, hits)
     workspace = db.get(Workspace, user.workspace_id)
@@ -111,7 +117,7 @@ def answer_question(
     markers = sorted({m for m in cited if 1 <= m <= len(used)})
     if not (found and answer_text and markers):
         # An answer that cites no real source is never shown.
-        return Answer(NOT_FOUND_MESSAGE, found=False, grounded=False, **meta)
+        return Answer(refusal(question), found=False, grounded=False, **meta)
 
     citations = [Citation(marker, used[marker - 1]) for marker in markers]
     return Answer(answer_text, found=True, grounded=True, citations=citations, **meta)

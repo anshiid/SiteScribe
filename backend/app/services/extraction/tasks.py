@@ -24,6 +24,7 @@ from app.services.extraction.dates import resolve_due
 from app.services.extraction.owners import match_owner, normalize_name, owner_from_text
 from app.services.extraction.prompts import TASK_SCHEMA, build_messages
 from app.services.extraction.verify import (
+    is_hedged,
     name_supported,
     phrase_supported,
     quote_supported,
@@ -169,6 +170,9 @@ def _extract(db: Session, run: ExtractionRun, prefer: str, reference: date) -> N
         owner = match_owner(candidate.owner, members)
         if owner is None and not candidate.owner:
             owner = owner_from_text(candidate.quote, members)
+        if owner is None and not candidate.owner and not candidate.due_text and is_hedged(candidate.quote):
+            dropped += 1
+            continue
         db.add(
             Task(
                 workspace_id=run.workspace_id,
@@ -189,6 +193,7 @@ def _extract(db: Session, run: ExtractionRun, prefer: str, reference: date) -> N
             )
         )
         created += 1
+    run.dropped = dropped
     run.tasks_found = created
     run.status = "done"
     run.finished_at = utcnow()

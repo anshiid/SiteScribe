@@ -98,6 +98,12 @@ def first_name(name: str | None) -> str:
     return words[0] if words else ""
 
 
+def resolve_title(title: str, gold_titles: list[str]) -> str | None:
+    """The answer-key task a predicted task title refers to, or None if it matches none."""
+    best = max(gold_titles, key=lambda g: similarity(title, g))
+    return best if similarity(title, best) >= 0.5 else None
+
+
 def prepare_environment(fresh: bool) -> None:
     if fresh and EVAL_DIR.exists():
         shutil.rmtree(EVAL_DIR)
@@ -387,13 +393,11 @@ def suite_dependencies(ctx, prefer):
             for link in links
         ]
         gold = [d for d in ctx.gold["dependencies"] if d["document"] == item["file"]]
+        gold_titles = [t["title"] for t in ctx.gold["tasks"]]
         found = set()
         for task_title, predecessor_title in predicted:
-            index = next(
-                (j for j, g in enumerate(gold) if j not in found
-                 and similarity(task_title, g["task"]) >= 0.5 and similarity(predecessor_title, g["depends_on"]) >= 0.5),
-                None,
-            )
+            pair = (resolve_title(task_title, gold_titles), resolve_title(predecessor_title, gold_titles))
+            index = next((j for j, g in enumerate(gold) if j not in found and pair == (g["task"], g["depends_on"])), None)
             if index is not None:
                 found.add(index)
         matched += len(found)

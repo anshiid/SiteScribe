@@ -61,3 +61,23 @@ def month_names() -> dict[str, str]:
 @lru_cache(maxsize=1)
 def risk_words() -> frozenset[str]:
     return frozenset(fold_arabic(word) for word in _lexicon()["risk_words"])
+
+
+@lru_cache(maxsize=1)
+def dependency_cues() -> tuple[frozenset[str], tuple[str, ...]]:
+    folded = [fold_arabic(cue) for cue in _lexicon()["dependency_cues"]]
+    return frozenset(c for c in folded if " " not in c), tuple(c for c in folded if " " in c)
+
+
+@lru_cache(maxsize=1)
+def hedge_words() -> frozenset[str]:
+    return frozenset(fold_arabic(word) for word in _lexicon()["hedge_words"])
+
+
+def is_mostly_arabic(text: str) -> bool:
+    letters = [c for c in text if c.isalpha()]
+    return bool(letters) and sum(1 for c in letters if ARABIC_LETTER.match(c)) / len(letters) >= 0.5
+
+
+def not_found_message() -> str:
+    return _lexicon()["not_found"]

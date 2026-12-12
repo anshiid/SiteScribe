@@ -1,6 +1,13 @@
 import re
 
-from app.services.arabic import ARABIC_LETTER, fold_arabic, risk_words, word_forms
+from app.services.arabic import (
+    ARABIC_LETTER,
+    dependency_cues,
+    fold_arabic,
+    hedge_words,
+    risk_words,
+    word_forms,
+)
 
 
 def _tokens(text: str) -> list[str]:
@@ -79,3 +86,45 @@ def has_risk_language(quote: str) -> bool:
     if sum(1 for c in letters if c.isascii()) / len(letters) < 0.5:
         return True
     return bool(set(re.findall(r"[a-z']+", quote.lower())) & RISK_WORDS)
+
+HEDGE_WORDS = {"might", "could", "possibly", "perhaps", "probably", "maybe", "potentially"}
+
+
+def is_hedged(quote: str) -> bool:
+    """True when the sentence only says something is possible ('may be delayed'), which is
+    a risk or a forecast, not a commitment. 'May' followed by a number is the month."""
+    text = quote.lower()
+    if re.search(r"\bmay\b(?!\s+\d)", text):
+        return True
+    if set(re.findall(r"[a-z']+", text)) & HEDGE_WORDS:
+        return True
+    known = hedge_words()
+    tokens = re.findall(r"\w+", fold_arabic(text))
+    return any(form in known for token in tokens for form in word_forms(token))
+
+
+DEPENDENCY_CUES = {
+    "after", "until", "before", "once", "waiting", "waits", "wait", "blocked", "blocks", "blocking",
+    "blocker", "cannot", "can't", "requires", "require", "required", "needs", "following", "unless",
+    "prior", "upon", "pending", "contingent", "prerequisite", "precondition",
+}
+
+
+def has_dependency_cue(quote: str) -> bool:
+    """A dependency sentence should say that one thing waits for, follows or needs another.
+    A sentence that only gives one task's owner or date does not. Other languages are not
+    judged yet."""
+    letters = [c for c in quote if c.isalpha()]
+    if not letters:
+        return True
+    if sum(1 for c in letters if ARABIC_LETTER.match(c)) / len(letters) >= 0.5:
+        singles, phrases = dependency_cues()
+        folded = fold_arabic(quote)
+        if any(phrase in folded for phrase in phrases):
+            return True
+        tokens = re.findall(r"\w+", folded)
+        return any(form in singles for token in tokens for form in word_forms(token))
+    if sum(1 for c in letters if c.isascii()) / len(letters) < 0.5:
+        return True
+    words = set(re.findall(r"[a-z']+", quote.lower()))
+    return bool(words & DEPENDENCY_CUES) or any(word.startswith("depend") for word in words)

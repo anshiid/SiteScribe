@@ -17,7 +17,11 @@ from app.llm.router import AllProvidersFailed, ExternalAIDisabled, run_chat
 from app.services.analysis.graph import active_edges, would_create_cycle
 from app.services.extraction.dependency_prompts import DEPENDENCY_SCHEMA, build_messages
 from app.services.extraction.tasks import _fail, _load_json
-from app.services.extraction.verify import quote_supported, title_coverage
+from app.services.extraction.verify import (
+    has_dependency_cue,
+    quote_supported,
+    title_coverage,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -32,6 +36,13 @@ def parse_dependencies(text: str) -> list[dict] | None:
     if not isinstance(data, dict) or not isinstance(data.get("dependencies"), list):
         return None
     return [item for item in data["dependencies"] if isinstance(item, dict)]
+
+
+def _best_prerequisite(first: int, quote: str, titles: dict[int, str]) -> tuple[int, float]:
+    """The known task (other than `first`) that the quote talks about most."""
+    scored = [(title_coverage(title, quote), task_id) for task_id, title in titles.items() if task_id != first]
+    score, task_id = max(scored, key=lambda pair: pair[0])
+    return task_id, score
 
 
 def _as_id(value) -> int | None:
@@ -93,9 +104,18 @@ def _extract_dependencies(db: Session, run: ExtractionRun, prefer: str) -> None:
                         dropped += 1
                         continue
                     # The quoted sentence itself must talk about both tasks.
+                    if not has_dependency_cue(quote):
+                        dropped += 1
+                        continue
                     coverage_first = title_coverage(titles[first], quote)
                     coverage_second = title_coverage(titles[second], quote)
                     if min(coverage_first, coverage_second) < MIN_TITLE_COVERAGE:
+                        dropped += 1
+                        continue
+                    better, better_score = _best_prerequisite(first, quote, titles)
+                    if better != second and better_score - coverage_second >= CLOSE_MATCH:
+                        second, coverage_second = better, better_score
+                    if any(other == second for other, _ in options.get((first, quote), [])):
                         dropped += 1
                         continue
                     options.setdefault((first, quote), []).append((second, coverage_second))
