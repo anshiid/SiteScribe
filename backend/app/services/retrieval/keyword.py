@@ -3,6 +3,8 @@ import re
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.services.arabic import fold_arabic
+
 BATCH = 500
 
 
@@ -22,7 +24,7 @@ def add_chunks(db: Session, rows: list[tuple[int, str]]) -> None:
     ensure_fts(db)
     db.execute(
         text("INSERT INTO chunk_fts(rowid, text) VALUES (:id, :text)"),
-        [{"id": chunk_id, "text": body} for chunk_id, body in rows],
+        [{"id": chunk_id, "text": fold_arabic(body)} for chunk_id, body in rows],
     )
 
 
@@ -49,7 +51,7 @@ def clear_project(db: Session, project_id: int) -> None:
 def search(
     db: Session, project_id: int, workspace_id: int, query: str, limit: int
 ) -> list[tuple[int, float]]:
-    terms = [t for t in re.findall(r"\w+", query) if any(ch.isalnum() for ch in t)][:32]
+    terms = [t for t in re.findall(r"\w+", fold_arabic(query)) if any(ch.isalnum() for ch in t)][:32]
     if not terms:
         return []
     ensure_fts(db)

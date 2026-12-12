@@ -227,7 +227,8 @@ def test_risk_language_check():
     assert not has_risk_language("Excavation can only start after the site survey is complete.")
     assert not has_risk_language("Steel frame erection cannot begin until the steel delivery is complete.")
     assert not has_risk_language("Omar will schedule safety induction training for all workers by 27 November 2026.")
-    assert has_risk_language("\u0645\u0631\u062d\u0628\u0627")  # non-English text is not judged yet
+    assert has_risk_language("\u043f\u0440\u0438\u0432\u0435\u0442")  # other languages are not judged yet
+    assert not has_risk_language("\u0645\u0631\u062d\u0628\u0627")  # Arabic is judged: a greeting has no risk words
 
 
 def test_a_quote_without_any_problem_language_is_dropped(client, setup, fake):

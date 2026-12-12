@@ -1,5 +1,7 @@
 import re
 
+from app.services.arabic import ARABIC_LETTER, fold_arabic, risk_words, word_forms
+
 
 def _tokens(text: str) -> list[str]:
     return re.findall(r"\w+", text.lower())
@@ -55,10 +57,16 @@ RISK_WORDS = {
 
 def has_risk_language(quote: str) -> bool:
     """A risk sentence should say that something is wrong, late or uncertain. Sentences that
-    only describe an order of work or a plan do not. Non-English text is not judged yet."""
+    only describe an order of work or a plan do not. English and Arabic are judged; other
+    languages are not judged yet."""
     letters = [c for c in quote if c.isalpha()]
     if not letters:
         return True
+    arabic = sum(1 for c in letters if ARABIC_LETTER.match(c))
+    if arabic / len(letters) >= 0.5:
+        known = risk_words()
+        tokens = re.findall(r"\w+", fold_arabic(quote))
+        return any(form in known for token in tokens for form in word_forms(token))
     if sum(1 for c in letters if c.isascii()) / len(letters) < 0.5:
         return True
     return bool(set(re.findall(r"[a-z']+", quote.lower())) & RISK_WORDS)
