@@ -103,26 +103,55 @@ def _search_documents(ctx: ToolContext, args: dict) -> str:
     return "\n".join(lines)
 
 
+STOPWORDS = {
+    "will", "what", "when", "which", "does", "that", "this", "with", "from", "have", "been",
+    "task", "tasks", "assigned", "responsible", "owner", "deadline", "about",
+}
+
+
+def _keywords(text: str) -> list[str]:
+    words = re.findall(r"[^\W_]+", text.lower())
+    return [word[:6] for word in words if len(word) >= 4 and word not in STOPWORDS]
+
+
 def _list_tasks(ctx: ToolContext, args: dict) -> str:
-    query = select(Task).where(Task.project_id == ctx.project.id, Task.review_state == "confirmed")
+    confirmed = (Task.project_id == ctx.project.id, Task.review_state == "confirmed")
+    stmt = select(Task).where(*confirmed)
     raw_status = str(args.get("status") or "").strip().lower()
     overdue_only = args.get("overdue") in (True, "true") or raw_status == "overdue"
     status = _choice(None if raw_status == "overdue" else raw_status, STATUSES, "status")
-    if status:
-        query = query.where(Task.status == status)
+    words = _keywords(str(args.get("query") or ""))
     owner = str(args.get("owner") or "").strip().lower()
+    if owner and not ctx.db.scalar(
+        select(func.count(Task.id)).where(*confirmed, func.lower(Task.owner_name).contains(owner))
+    ):
+        # The model put a task description in the owner field: treat it as key words.
+        words += _keywords(owner)
+        owner = ""
+    if status:
+        stmt = stmt.where(Task.status == status)
     if owner:
-        query = query.where(func.lower(Task.owner_name).contains(owner))
+        stmt = stmt.where(func.lower(Task.owner_name).contains(owner))
     if overdue_only:
-        query = query.where(Task.due_date < date.today(), Task.status != "done")
+        stmt = stmt.where(Task.due_date < date.today(), Task.status != "done")
     due_before = _date(args.get("due_before"), "due_before")
     if due_before:
-        query = query.where(Task.due_date <= due_before)
-    query = query.order_by(case((Task.due_date.is_(None), 1), else_=0), Task.due_date, Task.id).limit(20)
-    tasks = ctx.db.scalars(query).all()
+        stmt = stmt.where(Task.due_date <= due_before)
+    stmt = stmt.order_by(case((Task.due_date.is_(None), 1), else_=0), Task.due_date, Task.id).limit(200)
+    tasks = list(ctx.db.scalars(stmt).all())
+    if words:
+
+        def score(task: Task) -> int:
+            text = f"{task.title} {task.description or ''}".lower()
+            return sum(1 for word in words if word in text)
+
+        tasks = sorted((t for t in tasks if score(t) > 0), key=lambda t: -score(t))
+    tasks = tasks[:20]
     label = "overdue tasks" if overdue_only else "tasks"
     if not tasks:
-        return f"No {label} found."
+        filtered = bool(status or owner or words or overdue_only or due_before)
+        hint = " Try list_tasks without filters, or search_documents." if filtered else ""
+        return f"No {label} found.{hint}"
     lines = [f"Found {len(tasks)} {label} (today is {date.today()}):"]
     lines += [
         f"#{t.id} {t.title} | owner: {t.owner_name or 'none'} | due: {t.due_date or 'none'} | "
