@@ -25,8 +25,23 @@ EVAL_DIR = HERE.parent.parent / "data" / "eval"
 SUITES = ["search", "ask", "tasks", "risks", "dependencies"]
 
 
+LANG = "en"
+
+
+def configure_language(lang: str) -> Path:
+    """Point the harness at the Arabic samples, answer key and database when lang is ar."""
+    global LANG, SAMPLES, EVAL_DIR
+    LANG = lang
+    if lang == "ar":
+        SAMPLES = HERE / "samples_ar"
+        EVAL_DIR = HERE.parent.parent / "data" / "eval-ar"
+        return HERE / "gold_ar.json"
+    return HERE / "gold.json"
+
+
 def norm(text: str) -> str:
-    return " ".join(re.findall(r"\w+", (text or "").lower()))
+    from app.services.arabic import fold_arabic
+    return " ".join(re.findall(r"\w+", fold_arabic((text or "").lower())))
 
 
 def similarity(a: str, b: str) -> float:
@@ -126,7 +141,7 @@ def setup(gold: dict, prefer: str) -> SimpleNamespace:
         for name in gold["project"]["members"]:
             member = models.User(
                 workspace_id=workspace.id,
-                email=f"{name.split()[0].lower()}@example.com",
+                email=f"user-{hashlib.md5(name.encode('utf-8')).hexdigest()[:8]}@example.com",
                 full_name=name,
                 password_hash=hash_password("unused-evaluation-password"),
                 role="member",
@@ -396,7 +411,7 @@ def suite_dependencies(ctx, prefer):
 def write_report(results: dict, prefer: str, models_used: list[str]) -> Path:
     RESULTS.mkdir(exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-    base = RESULTS / f"{stamp}-{prefer}"
+    base = RESULTS / f"{stamp}-{prefer}{'' if LANG == 'en' else '-' + LANG}"
     base.with_suffix(".json").write_text(json.dumps(results, indent=2, default=str), encoding="utf-8")
     lines = [
         f"# SiteScribe evaluation - {datetime.now():%Y-%m-%d %H:%M}",
@@ -419,12 +434,14 @@ def main() -> None:
     parser.add_argument("--suite", default="all", choices=[*SUITES, "all"])
     parser.add_argument("--provider", default="local", choices=["local", "external", "auto"])
     parser.add_argument("--fresh", action="store_true", help="delete the evaluation database first")
+    parser.add_argument("--lang", default="en", choices=["en", "ar"], help="evaluate the English or the Arabic set")
     args = parser.parse_args()
 
-    gold = json.loads((HERE / "gold.json").read_text(encoding="utf-8-sig"))
+    gold_file = configure_language(args.lang)
+    gold = json.loads(gold_file.read_text(encoding="utf-8-sig"))
     missing = [d["file"] for d in gold["documents"] if not (SAMPLES / d["file"]).exists()]
     if missing:
-        raise SystemExit("Sample files are missing. Run: python -m evals.make_sample_data")
+        raise SystemExit(f"Sample files are missing. Run: python -m evals.make_sample_data{'_ar' if args.lang == 'ar' else ''}")
 
     prepare_environment(args.fresh)
     print("Preparing the evaluation project ...")

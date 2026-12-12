@@ -4,7 +4,7 @@ from app.services.arabic import ARABIC_LETTER, fold_arabic, risk_words, word_for
 
 
 def _tokens(text: str) -> list[str]:
-    return re.findall(r"\w+", text.lower())
+    return re.findall(r"\w+", fold_arabic(text.lower()))
 
 
 def coverage(phrase: str, text: str) -> float:
@@ -31,14 +31,23 @@ def phrase_supported(phrase: str, text: str) -> bool:
 STOPWORDS = {"the", "a", "an", "of", "on", "to", "for", "and", "in", "at", "by", "is", "be", "all"}
 
 
+STOPWORDS |= {  # Arabic filler words, after spelling folding
+    "\u0641\u064a", "\u0645\u0646", "\u0639\u0644\u064a", "\u0627\u0644\u064a", "\u0639\u0646", "\u0645\u0639",
+    "\u0627\u0646", "\u0627\u0648", "\u0647\u0630\u0627", "\u0647\u0630\u0647",
+}
+
+
 def title_coverage(title: str, quote: str) -> float:
     """The share of a task title's main words found in a quote. Word endings are ignored
-    (approved matches approval) by comparing the first five letters."""
-    words = {w for w in re.findall(r"\w+", title.lower()) if w not in STOPWORDS}
+    (approved matches approval) by comparing the first five letters; Arabic spellings are
+    folded and the article and one-letter prefixes are ignored."""
+    words = {w for w in re.findall(r"\w+", fold_arabic(title.lower())) if w not in STOPWORDS}
     if not words:
         return 0.0
-    quote_stems = {w[:5] for w in re.findall(r"\w+", quote.lower())}
-    return sum(1 for word in words if word[:5] in quote_stems) / len(words)
+    quote_stems = {
+        form[:5] for w in re.findall(r"\w+", fold_arabic(quote.lower())) for form in word_forms(w)
+    }
+    return sum(1 for word in words if any(form[:5] in quote_stems for form in word_forms(word))) / len(words)
 
 
 RISK_WORDS = {

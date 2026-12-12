@@ -1,0 +1,53 @@
+{
+  "project": {
+    "name": "برج مارينا هايتس",
+    "members": ["أحمد خان", "سارة علي", "لينا حداد", "عمر سعيد"]
+  },
+  "documents": [
+    {"file": "kickoff_meeting_2026-11-02_ar.txt", "doc_type": "meeting_notes", "date": "2026-11-02"},
+    {"file": "procurement_update_2026-11-16_ar.docx", "doc_type": "meeting_notes", "date": "2026-11-16"},
+    {"file": "weekly_progress_2026-11-30_ar.md", "doc_type": "document", "date": "2026-11-30"}
+  ],
+  "tasks": [
+    {"document": "kickoff_meeting_2026-11-02_ar.txt", "title": "تقديم طلب رخصة البناء", "owner": "أحمد خان", "due": "2026-11-13", "evidence": "سيقدم أحمد طلب رخصة البناء بحلول 13 نوفمبر 2026"},
+    {"document": "kickoff_meeting_2026-11-02_ar.txt", "title": "إكمال مسح الموقع", "owner": "سارة علي", "due": "2026-11-09", "evidence": "ستكمل سارة مسح الموقع بحلول 9 نوفمبر 2026"},
+    {"document": "kickoff_meeting_2026-11-02_ar.txt", "title": "بدء أعمال الحفر", "owner": "سارة علي", "due": "2026-11-23", "evidence": "ستبدأ سارة أعمال الحفر في 23 نوفمبر 2026"},
+    {"document": "kickoff_meeting_2026-11-02_ar.txt", "title": "تأكيد مورد الحديد", "owner": "لينا حداد", "due": "2026-11-16", "evidence": "ستؤكد لينا مورد الحديد بحلول 16 نوفمبر 2026"},
+    {"document": "kickoff_meeting_2026-11-02_ar.txt", "title": "إعداد خطة السلامة في الموقع", "owner": "عمر سعيد", "due": "2026-11-20", "evidence": "سيعد عمر خطة السلامة في الموقع بحلول 20 نوفمبر 2026"},
+    {"document": "procurement_update_2026-11-16_ar.docx", "title": "تقديم طلب الحديد", "owner": "لينا حداد", "due": "2026-11-20", "evidence": "ستقدم لينا طلب الحديد بحلول 20 نوفمبر 2026"},
+    {"document": "procurement_update_2026-11-16_ar.docx", "title": "استلام شحنة الحديد في الموقع", "owner": "لينا حداد", "due": "2026-12-07", "evidence": "ستستلم لينا شحنة الحديد في الموقع بحلول 7 ديسمبر 2026"},
+    {"document": "procurement_update_2026-11-16_ar.docx", "title": "بدء تركيب الهيكل الفولاذي", "owner": "سارة علي", "due": "2026-12-14", "evidence": "ستبدأ سارة تركيب الهيكل الفولاذي في 14 ديسمبر 2026"},
+    {"document": "procurement_update_2026-11-16_ar.docx", "title": "جدولة دورة التدريب على السلامة لجميع العمال", "owner": "عمر سعيد", "due": "2026-11-27", "evidence": "سيجدول عمر دورة التدريب على السلامة لجميع العمال بحلول 27 نوفمبر 2026"},
+    {"document": "weekly_progress_2026-11-30_ar.md", "title": "الحصول على موافقة رخصة البناء", "owner": "أحمد خان", "due": "2026-12-10", "evidence": "سيحصل أحمد على موافقة رخصة البناء بحلول 10 ديسمبر 2026"},
+    {"document": "weekly_progress_2026-11-30_ar.md", "title": "إطلاع العميل على حالة الرخصة", "owner": "أحمد خان", "due": "2026-12-04", "evidence": "سيطلع أحمد العميل على حالة الرخصة بحلول 4 ديسمبر 2026"},
+    {"document": "weekly_progress_2026-11-30_ar.md", "title": "إنهاء أعمال الحفر لمستوى الأساسات", "owner": "سارة علي", "due": "2026-12-11", "evidence": "ستنهي سارة أعمال الحفر لمستوى الأساسات بحلول 11 ديسمبر 2026"},
+    {"document": "weekly_progress_2026-11-30_ar.md", "title": "بدء أعمال الخوازيق", "owner": "سارة علي", "due": "2026-12-14", "evidence": "ستبدأ سارة أعمال الخوازيق في 14 ديسمبر 2026"}
+  ],
+  "risks": [
+    {"document": "kickoff_meeting_2026-11-02_ar.txt", "title": "قد تستغرق الموافقة على الرخصة حتى ستة أسابيع", "category": "schedule", "severity": null, "evidence": "قد تستغرق الموافقة ما يصل إلى ستة أسابيع"},
+    {"document": "procurement_update_2026-11-16_ar.docx", "title": "قد يتأخر تسليم الحديد بسبب ازدحام الميناء", "category": "schedule", "severity": null, "evidence": "ازدحام ميناء جبل علي"},
+    {"document": "weekly_progress_2026-11-30_ar.md", "title": "رخصة البناء لم تعتمد وتعطل أعمال الخوازيق", "category": "schedule", "severity": null, "evidence": "لم تتم الموافقة على رخصة البناء حتى الآن"}
+  ],
+  "dependencies": [
+    {"document": "kickoff_meeting_2026-11-02_ar.txt", "task": "بدء أعمال الحفر", "depends_on": "إكمال مسح الموقع", "evidence": "لا يمكن بدء أعمال الحفر إلا بعد اكتمال مسح الموقع"},
+    {"document": "procurement_update_2026-11-16_ar.docx", "task": "بدء تركيب الهيكل الفولاذي", "depends_on": "استلام شحنة الحديد في الموقع", "evidence": "لا يمكن البدء في تركيب الهيكل الفولاذي قبل اكتمال استلام شحنة الحديد"},
+    {"document": "weekly_progress_2026-11-30_ar.md", "task": "بدء أعمال الخوازيق", "depends_on": "الحصول على موافقة رخصة البناء", "evidence": "لا يمكن البدء في أعمال الخوازيق قبل الموافقة على رخصة البناء"}
+  ],
+  "questions": [
+    {"question": "كم طابقا سيكون في البرج؟", "answer_contains": ["32"], "source": "kickoff_meeting_2026-11-02_ar.txt"},
+    {"question": "ما الميزانية المعتمدة للمرحلة الأولى؟", "answer_contains": ["4.2"], "source": "kickoff_meeting_2026-11-02_ar.txt"},
+    {"question": "متى سيعقد الاجتماع القادم؟", "answer_contains": ["9 نوفمبر"], "source": "kickoff_meeting_2026-11-02_ar.txt"},
+    {"question": "من سيقدم طلب رخصة البناء؟", "answer_contains": ["أحمد"], "source": "kickoff_meeting_2026-11-02_ar.txt"},
+    {"question": "ما اسم شركة مورد الحديد؟", "answer_contains": ["الخليج لتجارة الحديد"], "source": "procurement_update_2026-11-16_ar.docx"},
+    {"question": "ما قيمة طلب الحديد؟", "answer_contains": ["1.8"], "source": "procurement_update_2026-11-16_ar.docx"},
+    {"question": "لماذا قد يتأخر تسليم الحديد؟", "answer_contains": ["ازدحام"], "source": "procurement_update_2026-11-16_ar.docx"},
+    {"question": "من سيجدول دورة التدريب على السلامة؟", "answer_contains": ["عمر"], "source": "procurement_update_2026-11-16_ar.docx"},
+    {"question": "ما نسبة اكتمال أعمال الحفر؟", "answer_contains": ["60"], "source": "weekly_progress_2026-11-30_ar.md"},
+    {"question": "متى بدأت أعمال الحفر فعليا؟", "answer_contains": ["24 نوفمبر"], "source": "weekly_progress_2026-11-30_ar.md"},
+    {"question": "ما الذي يعطل أعمال الخوازيق؟", "answer_contains": ["رخصة البناء"], "source": "weekly_progress_2026-11-30_ar.md"},
+    {"question": "ما لون واجهة البرج؟", "answer_contains": [], "source": null},
+    {"question": "من هو المدير المالي للعميل؟", "answer_contains": [], "source": null},
+    {"question": "كيف كان الطقس أثناء اجتماع الانطلاق؟", "answer_contains": [], "source": null},
+    {"question": "كم عدد العمال لدى مقاول الكهرباء؟", "answer_contains": [], "source": null}
+  ]
+}

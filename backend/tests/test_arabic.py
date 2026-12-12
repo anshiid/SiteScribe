@@ -65,3 +65,16 @@ def test_arabic_risk_language():
 def test_english_risk_language_unchanged():
     assert has_risk_language("Steel delivery may be delayed by two weeks")
     assert not has_risk_language("Sara will begin steel frame erection on 14 December 2026")
+
+def test_tokens_ignore_vowel_marks_and_alef_variants():
+    from app.services.extraction.verify import coverage, quote_supported
+
+    assert coverage("أحمد", "سيقدم احمد الطلب") == 1.0
+    assert quote_supported("ستبدأ سارةُ أعمالَ الحفر", "ستبدأ سارة أعمال الحفر في 23 نوفمبر")
+
+
+def test_title_coverage_ignores_article_and_filler_words():
+    from app.services.extraction.verify import title_coverage
+
+    assert title_coverage("الحصول على موافقة رخصة البناء", "قبل الموافقة على رخصة البناء") >= 0.7
+    assert title_coverage("Receive the steel delivery on site", "until the steel delivery is complete") >= 0.4
