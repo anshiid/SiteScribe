@@ -27,7 +27,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "http://127.0.0.1:8000/api/v1/auth/login/manager",
+        "url": "http://backend:8000/api/v1/auth/login/manager",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "{\"email\": \"n8n.bot@example.com\", \"password\": \"CHANGE_ME\"}",
@@ -44,7 +44,7 @@
     },
     {
       "parameters": {
-        "url": "http://127.0.0.1:8000/api/v1/digest",
+        "url": "http://backend:8000/api/v1/digest",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [

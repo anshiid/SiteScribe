@@ -42,7 +42,7 @@ class Settings(BaseSettings):
 
     llm_provider: str = "ollama"
     ollama_base_url: str = "http://localhost:11434/v1"
-    ollama_model: str = "qwen3:4b"
+    ollama_model: str = "qwen3:4b-instruct"
     ifm_base_url: str = "https://api.ifm.ai/v1"
     ifm_model: str = "IFM/K2-Horizon-375B-A23B"
     ifm_api_key: str = ""

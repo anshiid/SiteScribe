@@ -1,0 +1,46 @@
+services:
+  backend:
+    build: ./backend
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in .env}
+      OLLAMA_BASE_URL: http://host.docker.internal:11434/v1
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3:4b-instruct}
+      DATABASE_URL: sqlite:////data/sitescribe.db
+      UPLOAD_DIR: /data/uploads
+      INDEX_DIR: /data/indexes
+      FRONTEND_URL: http://localhost:8080
+      CORS_ORIGINS: '["http://localhost:8080"]'
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - sitescribe-data:/data
+      - model-cache:/home/app/.cache
+    expose:
+      - "8000"
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    environment:
+      N8N_DIAGNOSTICS_ENABLED: "false"
+    ports:
+      - "127.0.0.1:5678:5678"
+    volumes:
+      - n8n-data:/home/node/.n8n
+    restart: unless-stopped
+
+volumes:
+  sitescribe-data:
+  model-cache:
+  n8n-data:
