@@ -4,7 +4,7 @@ AI project intelligence for construction and engineering teams. SiteScribe reads
 
 ## What it does
 
-- **Document ingestion:** PDF (scanned pages are read with OCR), DOCX and text uploads are validated, chunked and indexed.
+- **Document ingestion:** PDF (scanned pages are read with OCR), DOCX and text uploads are validated, chunked and indexed. Meeting audio is transcribed locally into timed passages, cited as a time in the recording.
 - **Cited Q&A:** hybrid search (multilingual e5 embeddings with FAISS, plus SQLite FTS5 keyword search, fused with reciprocal rank fusion). An answer without a valid citation is shown as "not found".
 - **Extraction with human review:** the AI proposes tasks, risks and dependencies with source quotes. A manager confirms or rejects each one. Only confirmed items count toward health scores and are visible to team members.
 - **Delay analysis and health score:** deadlines are resolved in code (not by the model), delays propagate through task dependencies, and the score is a transparent deduction table.
@@ -112,7 +112,7 @@ See [SECURITY.md](SECURITY.md) for the threat model and how to report a vulnerab
 
 ## Known limitations
 
-- Audio transcription (Whisper) is planned, not implemented. Arabic works for text-based documents (extraction, search and Q&A are evaluated on a small synthetic set), but scanned Arabic is not read because the bundled OCR models cover English and Chinese, and Arabic PDFs have not been tested. OCR for scanned English PDFs (RapidOCR on CPU) works but its accuracy has not been evaluated.
+- Meeting audio is transcribed locally with faster-whisper (small model, CPU); transcription accuracy has not been evaluated and long recordings take minutes. Arabic works for text-based documents (extraction, search and Q&A are evaluated on a small synthetic set), but scanned Arabic is not read because the bundled OCR models cover English and Chinese, and Arabic PDFs have not been tested. OCR for scanned English PDFs (RapidOCR on CPU) works but its accuracy has not been evaluated.
 - The optional external AI provider (IFM) is implemented but has not been tested end to end.
 - The small local model sometimes misreads tool results in the agent; for exact numbers use the health and digest views.
 - Rate limiting is in memory and per process.

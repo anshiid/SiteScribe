@@ -1,3 +1,5 @@
+import re
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -10,6 +12,15 @@ from app.core.rate_limit import limiter
 
 is_dev = settings.environment == "development"
 MAX_BODY_BYTES = (settings.max_upload_mb + 1) * 1024 * 1024
+MAX_UPLOAD_BODY_BYTES = (max(settings.max_upload_mb, settings.max_audio_mb) + 1) * 1024 * 1024
+DOCUMENT_UPLOAD = re.compile(r"^/api/v1/projects/\d+/documents/?$")
+
+
+def body_limit_for(method: str, path: str) -> int:
+    """Only the document upload endpoint may receive a large body (audio recordings)."""
+    if method == "POST" and DOCUMENT_UPLOAD.match(path):
+        return MAX_UPLOAD_BODY_BYTES
+    return MAX_BODY_BYTES
 
 app = FastAPI(
     title=settings.app_name,
@@ -32,7 +43,7 @@ app.add_middleware(
 @app.middleware("http")
 async def limit_request_size(request: Request, call_next):
     length = request.headers.get("content-length")
-    if length and length.isdigit() and int(length) > MAX_BODY_BYTES:
+    if length and length.isdigit() and int(length) > body_limit_for(request.method, request.url.path):
         return JSONResponse({"detail": "Request body too large"}, status_code=413)
     return await call_next(request)
 

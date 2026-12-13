@@ -1,5 +1,7 @@
 import re
 
+from app.services.ingestion.transcribe import format_timestamp
+
 ANSWER_SCHEMA = {
     "type": "object",
     "properties": {
@@ -38,6 +40,13 @@ def _clean_source_text(text: str) -> str:
     return re.sub(r"(?i)</?\s*source", "[source", text)
 
 
+def _page_attribute(hit) -> str:
+    number = hit.chunk.page_number
+    if hit.document.file_type == "audio" and number is not None:
+        return f' time="{format_timestamp(number)}"'
+    return f' page="{number}"' if number else ""
+
+
 def build_messages(question: str, hits: list) -> tuple[list[dict], list]:
     """Returns the chat messages and the hits that actually fit in the prompt."""
     used: list = []
@@ -49,7 +58,7 @@ def build_messages(question: str, hits: list) -> tuple[list[dict], list]:
             break
         used.append(hit)
         total += len(body)
-        page = f' page="{hit.chunk.page_number}"' if hit.chunk.page_number else ""
+        page = _page_attribute(hit)
         filename = _clean_attribute(hit.document.filename)
         blocks.append(f'<source id="{len(used)}" file="{filename}"{page}>\n{body}\n</source>')
     content = "Sources:\n" + "\n\n".join(blocks) + f"\n\nQuestion: {question}"

@@ -100,8 +100,12 @@ export function DocumentsTab({ projectId, isManager }: { projectId: number; isMa
     <div>
       <form className="formbar" onSubmit={submit}>
         <div className="field">
-          <label htmlFor="doc-file">File (PDF, Word, text or Markdown)</label>
-          <input id="doc-file" ref={fileInput} type="file" accept=".pdf,.docx,.txt,.md" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+          <label htmlFor="doc-file">File (PDF, Word, text, Markdown or meeting audio)</label>
+          <input id="doc-file" ref={fileInput} type="file" accept=".pdf,.docx,.txt,.md,.mp3,.wav,.m4a,.ogg,.flac,.webm" onChange={(e) => {
+            const chosen = e.target.files?.[0] ?? null;
+            setFile(chosen);
+            if (chosen && /\.(mp3|wav|m4a|ogg|flac|webm)$/i.test(chosen.name)) setDocType("meeting_notes");
+          }} />
         </div>
         <div className="field">
           <label htmlFor="doc-type">Kind</label>

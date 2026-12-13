@@ -37,4 +37,4 @@ Actors: an unauthenticated visitor, a team member, a project manager, an adminis
 - TLS is not handled by the app; run it behind a reverse proxy that terminates HTTPS.
 - The optional external AI provider has not been tested end to end.
 - No automated security scanning other than lint and unit tests, and no frontend tests.
-- Audio is not supported yet. OCR for scanned PDFs is new, not evaluated, and does not read Arabic.
+- Audio uploads are checked by file header and size, but decoding is done by third-party libraries (PyAV), which should be kept up to date. OCR for scanned PDFs is new, not evaluated, and does not read Arabic.

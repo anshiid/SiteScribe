@@ -10,7 +10,18 @@ from fastapi import HTTPException, UploadFile
 
 from app.core.config import settings
 
-ALLOWED_TYPES = {".pdf": "pdf", ".docx": "docx", ".txt": "txt", ".md": "txt"}
+ALLOWED_TYPES = {
+    ".pdf": "pdf",
+    ".docx": "docx",
+    ".txt": "txt",
+    ".md": "txt",
+    ".mp3": "audio",
+    ".wav": "audio",
+    ".m4a": "audio",
+    ".ogg": "audio",
+    ".flac": "audio",
+    ".webm": "audio",
+}
 READ_SIZE = 1024 * 1024
 MAX_DOCX_UNCOMPRESSED = 100 * 1024 * 1024
 
@@ -45,7 +56,7 @@ def detect_kind(filename: str) -> tuple[str, str]:
     suffix = Path(filename).suffix.lower()
     kind = ALLOWED_TYPES.get(suffix)
     if kind is None:
-        raise HTTPException(415, "Unsupported file type. Allowed: PDF, DOCX, TXT, MD")
+        raise HTTPException(415, "Unsupported file type. Allowed: PDF, DOCX, TXT, MD and audio (MP3, WAV, M4A, OGG, FLAC, WEBM)")
     return suffix, kind
 
 
@@ -54,6 +65,16 @@ class SavedFile:
     relative_path: str
     size: int
     sha256: str
+
+
+def _looks_like_audio(head: bytes) -> bool:
+    return (
+        head.startswith(b"ID3")
+        or (len(head) > 1 and head[0] == 0xFF and (head[1] & 0xE0) == 0xE0)
+        or (head[:4] == b"RIFF" and head[8:12] == b"WAVE")
+        or head[4:8] == b"ftyp"
+        or head[:4] in (b"OggS", b"fLaC", b"\x1a\x45\xdf\xa3")
+    )
 
 
 def _validate_content(path: Path, kind: str) -> None:
@@ -70,6 +91,10 @@ def _validate_content(path: Path, kind: str) -> None:
             raise HTTPException(415, "This file is not a valid Word document") from None
         if "word/document.xml" not in names or total > MAX_DOCX_UNCOMPRESSED:
             raise HTTPException(415, "This file is not a valid Word document")
+    elif kind == "audio":
+        with open(path, "rb") as handle:
+            if not _looks_like_audio(handle.read(16)):
+                raise HTTPException(415, "This file is not a recognised audio recording")
     else:
         data = path.read_bytes()
         if b"\x00" in data:
@@ -86,7 +111,8 @@ def save_upload(
     relative = Path(str(workspace_id)) / str(project_id) / f"{uuid.uuid4().hex}{suffix}"
     target = upload_root() / relative
     target.parent.mkdir(parents=True, exist_ok=True)
-    max_bytes = settings.max_upload_mb * 1024 * 1024
+    max_mb = settings.max_audio_mb if kind == "audio" else settings.max_upload_mb
+    max_bytes = max_mb * 1024 * 1024
     digest = hashlib.sha256()
     size = 0
     try:
@@ -94,7 +120,7 @@ def save_upload(
             while chunk := upload.file.read(READ_SIZE):
                 size += len(chunk)
                 if size > max_bytes:
-                    raise HTTPException(413, f"File is larger than {settings.max_upload_mb} MB")
+                    raise HTTPException(413, f"File is larger than {max_mb} MB")
                 digest.update(chunk)
                 out.write(chunk)
         if size == 0:

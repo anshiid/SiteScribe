@@ -25,6 +25,10 @@ class Settings(BaseSettings):
     ocr_enabled: bool = True
     ocr_dpi: int = 200
     ocr_max_pages: int = 60
+    max_audio_mb: int = 60
+    max_audio_minutes: int = 90
+    whisper_model: str = "small"
+    whisper_language: str = ""
     max_upload_mb: int = 15
     upload_dir: str = str(DATA_DIR / "uploads")
     embedding_backend: str = "sentence-transformers"

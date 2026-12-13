@@ -90,3 +90,15 @@ def no_real_ocr(monkeypatch):
     from app.services.ingestion import extractors
 
     monkeypatch.setattr(extractors, "ocr_image", lambda image: "")
+
+
+@pytest.fixture(autouse=True)
+def no_real_whisper(monkeypatch):
+    from app.services.ingestion import extractors
+    from app.services.ingestion.transcribe import Segment, Transcript
+
+    monkeypatch.setattr(
+        extractors,
+        "transcribe",
+        lambda path, max_seconds=None: Transcript([Segment(0.0, 5.0, "Test speech")], "en", 5.0),
+    )

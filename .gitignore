@@ -13,3 +13,4 @@ data/
 .ruff_cache/
 .pytest_cache/
 backend/evals/scanned/
+backend/evals/audio/

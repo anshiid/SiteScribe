@@ -8,6 +8,11 @@ from docx import Document as DocxDocument
 
 from app.core.config import settings
 from app.services.ingestion.ocr import OcrUnavailable, ocr_image
+from app.services.ingestion.transcribe import (
+    TranscriptionError,
+    group_segments,
+    transcribe,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -88,9 +93,23 @@ def _extract_text(path: Path) -> Extracted:
     return Extracted([(None, text)], None)
 
 
+def _extract_audio(path: Path) -> Extracted:
+    try:
+        transcript = transcribe(path, settings.max_audio_minutes * 60)
+    except TranscriptionError as exc:
+        raise ExtractionError(str(exc)) from exc
+    pages = group_segments(transcript.segments)
+    if not pages:
+        raise ExtractionError("No speech was found in this recording.")
+    logger.info("Transcribed %s (%s, %.0f s)", path.name, transcript.language, transcript.duration)
+    return Extracted(pages, None)
+
+
 def extract(path: Path, kind: str) -> Extracted:
     if kind == "pdf":
         return _extract_pdf(path)
     if kind == "docx":
         return _extract_docx(path)
+    if kind == "audio":
+        return _extract_audio(path)
     return _extract_text(path)

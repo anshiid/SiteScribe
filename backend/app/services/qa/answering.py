@@ -8,6 +8,7 @@ from app.core.config import settings
 from app.db.models import Project, User, Workspace
 from app.llm.router import run_chat
 from app.services.arabic import is_mostly_arabic, not_found_message
+from app.services.ingestion.transcribe import format_timestamp
 from app.services.qa.prompts import ANSWER_SCHEMA, build_messages
 from app.services.retrieval.search import SearchHit, hybrid_search
 
@@ -42,6 +43,8 @@ class Answer:
 def citation_label(hit: SearchHit) -> str:
     page = hit.chunk.page_number
     filename = hit.document.filename
+    if hit.document.file_type == "audio" and page is not None:
+        return f"{filename}, at {format_timestamp(page)}"
     return f"{filename}, p. {page}" if page else filename
 
 

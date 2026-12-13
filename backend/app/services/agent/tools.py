@@ -9,6 +9,7 @@ from app.db.models import Project, ProjectMember, Risk, Role, Task, User
 from app.services.access import is_project_member
 from app.services.analysis.health import analyze
 from app.services.extraction.owners import match_owner
+from app.services.qa.answering import citation_label
 from app.services.retrieval.embeddings import EmbeddingUnavailable
 from app.services.retrieval.search import hybrid_search
 
@@ -97,8 +98,7 @@ def _search_documents(ctx: ToolContext, args: dict) -> str:
         return "No matching passages found."
     lines = []
     for hit in hits:
-        page = hit.chunk.page_number
-        label = f"{hit.document.filename}, p. {page}" if page else hit.document.filename
+        label = citation_label(hit)
         lines.append(f"[{label}] {hit.chunk.text[:350]}")
     return "\n".join(lines)
 

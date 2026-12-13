@@ -18,3 +18,5 @@ dateparser
 mcp
 rapidocr
 onnxruntime
+faster-whisper
+av>=11,<19
