@@ -170,7 +170,7 @@ def _extract(db: Session, run: ExtractionRun, prefer: str, reference: date) -> N
         owner = match_owner(candidate.owner, members)
         if owner is None and not candidate.owner:
             owner = owner_from_text(candidate.quote, members)
-        if owner is None and not candidate.owner and not candidate.due_text and is_hedged(candidate.quote):
+        if owner is None and not candidate.owner and is_hedged(candidate.quote):
             dropped += 1
             continue
         db.add(

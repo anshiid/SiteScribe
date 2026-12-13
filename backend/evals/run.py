@@ -90,7 +90,7 @@ def prf(matched: int, predicted: int, gold: int) -> dict:
 
 
 def ratio(part: int, whole: int) -> float:
-    return round(part / whole, 3) if whole else 0.0
+    return round(part / whole, 3) if whole else None
 
 
 def first_name(name: str | None) -> str:
@@ -428,7 +428,7 @@ def write_report(results: dict, prefer: str, models_used: list[str]) -> Path:
     for suite, metrics in results.items():
         for key, value in metrics.items():
             if key != "details":
-                lines.append(f"| {suite} | {key} | {value} |")
+                lines.append(f"| {suite} | {key} | {'n/a' if value is None else value} |")
     base.with_suffix(".md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     return base.with_suffix(".md")
 

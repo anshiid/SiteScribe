@@ -114,3 +114,11 @@ def test_best_prerequisite_prefers_the_task_the_quote_names():
     titles = {1: "بدء أعمال الخوازيق", 2: "تقديم طلب رخصة البناء", 3: "الحصول على موافقة رخصة البناء"}
     quote = "لا يمكن البدء في أعمال الخوازيق قبل الموافقة على رخصة البناء"
     assert _best_prerequisite(1, quote, titles)[0] == 3
+
+def test_best_prerequisite_prefers_approval_over_application():
+    from app.services.extraction.dependencies import _best_prerequisite
+
+    titles = {1: "بدء أعمال الخوازيق", 2: "يقدم طلب رخصة البناء", 3: "يحصل أحمد على موافقة رخصة البناء"}
+    quote = "لا يمكن البدء في أعمال الخوازيق قبل الموافقة على رخصة البناء"
+    best, score = _best_prerequisite(1, quote, titles)
+    assert best == 3 and score >= 0.55

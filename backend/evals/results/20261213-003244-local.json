@@ -1,0 +1,373 @@
+{
+  "search": {
+    "questions": 13,
+    "hit@1": 0.846,
+    "hit@3": 1.0,
+    "hit@5": 1.0,
+    "mrr": 0.923,
+    "avg_ms": 54,
+    "details": [
+      {
+        "question": "How many floors will the tower have?",
+        "rank": 1,
+        "ms": 57
+      },
+      {
+        "question": "What is the approved budget for phase one?",
+        "rank": 1,
+        "ms": 59
+      },
+      {
+        "question": "When will the next meeting take place?",
+        "rank": 1,
+        "ms": 55
+      },
+      {
+        "question": "Who will submit the building permit application?",
+        "rank": 2,
+        "ms": 60
+      },
+      {
+        "question": "Which company is the steel supplier?",
+        "rank": 1,
+        "ms": 53
+      },
+      {
+        "question": "What is the value of the steel order?",
+        "rank": 1,
+        "ms": 55
+      },
+      {
+        "question": "Why may the steel delivery be delayed?",
+        "rank": 1,
+        "ms": 54
+      },
+      {
+        "question": "Who will schedule the safety induction training?",
+        "rank": 2,
+        "ms": 51
+      },
+      {
+        "question": "What safety problem was found with the east scaffolding?",
+        "rank": 1,
+        "ms": 55
+      },
+      {
+        "question": "Who carried out the safety inspection?",
+        "rank": 1,
+        "ms": 51
+      },
+      {
+        "question": "How much of the excavation is complete?",
+        "rank": 1,
+        "ms": 55
+      },
+      {
+        "question": "When did excavation actually start?",
+        "rank": 1,
+        "ms": 48
+      },
+      {
+        "question": "What is blocking the piling work?",
+        "rank": 1,
+        "ms": 51
+      }
+    ]
+  },
+  "ask": {
+    "answerable_questions": 13,
+    "answer_accuracy": 1.0,
+    "citation_accuracy": 1.0,
+    "page_accuracy": 1.0,
+    "unanswerable_questions": 4,
+    "correct_refusal_rate": 1.0,
+    "errors": 0,
+    "avg_ms": 7314,
+    "details": [
+      {
+        "question": "How many floors will the tower have?",
+        "answerable": true,
+        "found": true,
+        "answer": "The tower will have 32 floors.[1]",
+        "ms": 7531,
+        "correct": true,
+        "cited_ok": true
+      },
+      {
+        "question": "What is the approved budget for phase one?",
+        "answerable": true,
+        "found": true,
+        "answer": "The approved budget for phase one is 4.2 million dirhams.[1]",
+        "ms": 7197,
+        "correct": true,
+        "cited_ok": true
+      },
+      {
+        "question": "When will the next meeting take place?",
+        "answerable": true,
+        "found": true,
+        "answer": "The next meeting will take place on 9 November 2026.[1]",
+        "ms": 7772,
+        "correct": true,
+        "cited_ok": true
+      },
+      {
+        "question": "Who will submit the building permit application?",
+        "answerable": true,
+        "found": true,
+        "answer": "Ahmed will submit the building permit application by 13 November 2026.[2]",
+        "ms": 7591,
+        "correct": true,
+        "cited_ok": true
+      },
+      {
+        "question": "Which company is the steel supplier?",
+        "answerable": true,
+        "found": true,
+        "answer": "Gulf Steel Trading [1]",
+        "ms": 7594,
+        "correct": true,
+        "cited_ok": true
+      },
+      {
+        "question": "What is the value of the steel order?",
+        "answerable": true,
+        "found": true,
+        "answer": "The value of the steel order is 1.8 million dirhams [1].",
+        "ms": 7561,
+        "correct": true,
+        "cited_ok": true
+      },
+      {
+        "question": "Why may the steel delivery be delayed?",
+        "answerable": true,
+        "found": true,
+        "answer": "The steel delivery may be delayed because of port congestion at Jebel Ali.[1]",
+        "ms": 7001,
+        "correct": true,
+        "cited_ok": true
+      },
+      {
+        "question": "Who will schedule the safety induction training?",
+        "answerable": true,
+        "found": true,
+        "answer": "Omar will schedule safety induction training for all workers by 27 November 2026.[2]",
+        "ms": 9821,
+        "correct": true,
+        "cited_ok": true
+      },
+      {
+        "question": "What safety problem was found with the east scaffolding?",
+        "answerable": true,
+        "found": true,
+        "answer": "The scaffolding on the east side lacks proper edge protection. This is a critical safety hazard and work in that area must stop until it is fixed.",
+        "ms": 10935,
+        "correct": true,
+        "cited_ok": true,
+        "page_ok": true
+      },
+      {
+        "question": "Who carried out the safety inspection?",
+        "answerable": true,
+        "found": true,
+        "answer": "Eng. Khalid Mansour of the municipality safety department carried out the safety inspection [1].",
+        "ms": 9487,
+        "correct": true,
+        "cited_ok": true,
+        "page_ok": true
+      },
+      {
+        "question": "How much of the excavation is complete?",
+        "answerable": true,
+        "found": true,
+        "answer": "60 percent",
+        "ms": 6274,
+        "correct": true,
+        "cited_ok": true
+      },
+      {
+        "question": "When did excavation actually start?",
+        "answerable": true,
+        "found": true,
+        "answer": "Excavation started on 24 November 2026 [1].",
+        "ms": 7233,
+        "correct": true,
+        "cited_ok": true
+      },
+      {
+        "question": "What is blocking the piling work?",
+        "answerable": true,
+        "found": true,
+        "answer": "The building permit has still not been approved, which blocks piling work. [1]",
+        "ms": 6451,
+        "correct": true,
+        "cited_ok": true
+      },
+      {
+        "question": "What colour is the facade of the tower?",
+        "answerable": false,
+        "found": false,
+        "answer": "I couldn't find this in the project documents.",
+        "ms": 5210,
+        "refused": true
+      },
+      {
+        "question": "Who is the client's chief financial officer?",
+        "answerable": false,
+        "found": false,
+        "answer": "I couldn't find this in the project documents.",
+        "ms": 4827,
+        "refused": true
+      },
+      {
+        "question": "What was the weather like during the kickoff meeting?",
+        "answerable": false,
+        "found": false,
+        "answer": "I couldn't find this in the project documents.",
+        "ms": 6550,
+        "refused": true
+      },
+      {
+        "question": "How many workers does the electrical subcontractor employ?",
+        "answerable": false,
+        "found": false,
+        "answer": "I couldn't find this in the project documents.",
+        "ms": 5298,
+        "refused": true
+      }
+    ]
+  },
+  "tasks": {
+    "matched": 15,
+    "predicted": 15,
+    "gold": 15,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "owner_accuracy": 1.0,
+    "due_date_accuracy": 1.0,
+    "details": [
+      {
+        "document": "kickoff_meeting_2026-11-02.txt",
+        "run_status": "done",
+        "dropped": 0,
+        "chunks_failed": 0,
+        "missed": [],
+        "extra": []
+      },
+      {
+        "document": "procurement_update_2026-11-16.docx",
+        "run_status": "done",
+        "dropped": 0,
+        "chunks_failed": 0,
+        "missed": [],
+        "extra": []
+      },
+      {
+        "document": "safety_inspection_report_2026-11-23.pdf",
+        "run_status": "done",
+        "dropped": 0,
+        "chunks_failed": 0,
+        "missed": [],
+        "extra": []
+      },
+      {
+        "document": "weekly_progress_2026-11-30.md",
+        "run_status": "done",
+        "dropped": 0,
+        "chunks_failed": 0,
+        "missed": [],
+        "extra": []
+      }
+    ]
+  },
+  "risks": {
+    "matched": 5,
+    "predicted": 5,
+    "gold": 5,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "category_accuracy": 1.0,
+    "severity_accuracy": 1.0,
+    "details": [
+      {
+        "document": "kickoff_meeting_2026-11-02.txt",
+        "run_status": "done",
+        "dropped": 1,
+        "missed": [],
+        "extra": []
+      },
+      {
+        "document": "procurement_update_2026-11-16.docx",
+        "run_status": "done",
+        "dropped": 2,
+        "missed": [],
+        "extra": []
+      },
+      {
+        "document": "safety_inspection_report_2026-11-23.pdf",
+        "run_status": "done",
+        "dropped": 0,
+        "missed": [],
+        "extra": []
+      },
+      {
+        "document": "weekly_progress_2026-11-30.md",
+        "run_status": "done",
+        "dropped": 0,
+        "missed": [],
+        "extra": []
+      }
+    ]
+  },
+  "dependencies": {
+    "matched": 3,
+    "predicted": 3,
+    "gold": 3,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "details": [
+      {
+        "document": "kickoff_meeting_2026-11-02.txt",
+        "run_status": "done",
+        "predicted": [
+          [
+            "Start excavation",
+            "Complete site survey"
+          ]
+        ],
+        "missed": []
+      },
+      {
+        "document": "procurement_update_2026-11-16.docx",
+        "run_status": "done",
+        "predicted": [
+          [
+            "Begin steel frame erection",
+            "Receive the steel delivery on site"
+          ]
+        ],
+        "missed": []
+      },
+      {
+        "document": "safety_inspection_report_2026-11-23.pdf",
+        "run_status": "done",
+        "predicted": [],
+        "missed": []
+      },
+      {
+        "document": "weekly_progress_2026-11-30.md",
+        "run_status": "done",
+        "predicted": [
+          [
+            "Start piling work",
+            "Obtain building permit approval"
+          ]
+        ],
+        "missed": []
+      }
+    ]
+  }
+}

@@ -113,7 +113,7 @@ def _extract_dependencies(db: Session, run: ExtractionRun, prefer: str) -> None:
                         dropped += 1
                         continue
                     better, better_score = _best_prerequisite(first, quote, titles)
-                    if better != second and better_score - coverage_second >= CLOSE_MATCH:
+                    if better != second and better_score > coverage_second + 0.05:
                         second, coverage_second = better, better_score
                     if any(other == second for other, _ in options.get((first, quote), [])):
                         dropped += 1

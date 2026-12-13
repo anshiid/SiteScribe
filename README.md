@@ -43,18 +43,38 @@ flowchart LR
 
 ## Evaluation
 
-Measured on a small synthetic benchmark: 4 documents (TXT, DOCX, PDF, Markdown) for a fictional "Marina Heights Tower" project, with a hand-written answer key of 15 tasks, 5 risks, 3 dependencies and 17 questions (4 unanswerable). Model: Qwen3 4B Instruct via Ollama on a laptop with 4 GB VRAM. The risk-language word list was chosen after seeing these documents, so results on unseen text may be lower.
+Measured on small synthetic benchmarks. Each set is 3 to 4 documents for a fictional "Marina Heights Tower" project with a hand-written answer key. The English set has 4 documents (TXT, DOCX, PDF, Markdown), 15 tasks, 5 risks, 3 dependencies and 17 questions (4 unanswerable). The Arabic set mirrors it with 3 documents (TXT, DOCX, Markdown), 13 tasks, 3 risks, 3 dependencies and 15 questions (4 unanswerable). Model: Qwen3 4B Instruct via Ollama on a laptop with 4 GB VRAM; embeddings: multilingual-e5-small on CPU.
 
-| Suite | Result |
-| --- | --- |
-| Search | hit@1 0.846, hit@3 1.0, MRR 0.923 |
-| Q&A (about 7 s per answer) | answer, citation, page accuracy and correct refusal all 1.0 |
-| Task extraction | precision 1.0, recall 1.0, owner accuracy 1.0, due-date accuracy 1.0 |
-| Risk extraction | precision 1.0, recall 1.0 |
-| Dependency extraction | precision 1.0, recall 1.0 |
+| Suite | English | Arabic |
+| --- | --- | --- |
+| Search (hit@1 / hit@3 / MRR) | 0.846 / 1.0 / 0.923 | 0.909 / 1.0 / 0.955 |
+| Q&A answer accuracy | 1.0 | 0.909 (10 of 11) |
+| Q&A citation accuracy | 1.0 | 1.0 |
+| Q&A correct refusals (unanswerable questions) | 1.0 (4 of 4) | 1.0 (4 of 4) |
+| Q&A time per answer | about 7 s | about 4 s |
+| Task extraction (precision / recall) | 1.0 / 1.0 | 1.0 / 1.0 |
+| Task owner and due-date accuracy | 1.0 / 1.0 | 1.0 / 1.0 |
+| Risk extraction (precision / recall) | 1.0 / 1.0 | 1.0 / 1.0 |
+| Dependency extraction (precision / recall) | 1.0 / 1.0 | 1.0 / 1.0 |
 
-Reproduce with `python -m evals.make_sample_data` then `python -m evals.run --suite all --provider local` (from `backend`).
+How to read these numbers:
 
+- The sets are tiny and the sample text is clean. Treat the results as a regression check and a sanity check, not as a claim about real documents.
+- Rules were adjusted after looking at these documents: the risk-language word list, the Arabic hedge and dependency-cue word lists, and one prerequisite-matching threshold. Results on unseen text will likely be lower.
+- The Arabic set was written to mirror the English one. It has no Arabic PDFs, so page-number accuracy and risk-severity accuracy are not measured for Arabic.
+- The one wrong Arabic answer is a model miss: retrieval found the right document and the text states the date, but the model replied that the sources do not mention it.
+- Dependency scoring requires both tasks of a predicted link to match the answer key, which is stricter than an earlier version of the harness.
+
+Reproduce from the `backend` folder:
+
+```powershell
+python -m evals.make_sample_data
+python -m evals.run --suite all --provider local --fresh
+python -m evals.make_sample_data_ar
+python -m evals.run --lang ar --suite all --provider local --fresh
+```
+
+Reports are written to `backend/evals/results/`.
 ## Security design
 
 Argon2 password hashing, role-matched login portals with a generic failure message, 15-minute JWT access tokens held in memory only, refresh tokens in an httpOnly SameSite=Strict cookie with rotation and reuse detection, rate limits on login, upload, search, ask, agent and extraction, strict CORS, security headers, content-based upload checks (size limit, random file names, PDF page cap, DOCX zip-bomb check), every query scoped to workspace and project membership, and no prompts or answers in usage logs.
@@ -92,7 +112,7 @@ See [SECURITY.md](SECURITY.md) for the threat model and how to report a vulnerab
 
 ## Known limitations
 
-- Arabic and audio transcription (Whisper) are planned, not implemented. OCR for scanned PDFs (RapidOCR on CPU) is implemented, but its accuracy has not been evaluated.
+- Audio transcription (Whisper) is planned, not implemented. Arabic works for text-based documents (extraction, search and Q&A are evaluated on a small synthetic set), but scanned Arabic is not read because the bundled OCR models cover English and Chinese, and Arabic PDFs have not been tested. OCR for scanned English PDFs (RapidOCR on CPU) works but its accuracy has not been evaluated.
 - The optional external AI provider (IFM) is implemented but has not been tested end to end.
 - The small local model sometimes misreads tool results in the agent; for exact numbers use the health and digest views.
 - Rate limiting is in memory and per process.
