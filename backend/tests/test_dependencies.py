@@ -151,7 +151,7 @@ def test_extraction_creates_suggested_dependencies(client, setup, fake):
     run = runs(client, setup)[0]
     assert run["kind"] == "dependencies"
     assert run["status"] == "done"
-    assert run["tasks_found"] == 1
+    assert run["items_found"] == 1
 
 
 def test_the_model_is_given_the_task_list(client, setup, fake):
@@ -174,7 +174,7 @@ def test_unsupported_unknown_and_looping_links_are_dropped(client, setup, fake):
     extract(client, setup)
     assert len(links(client, setup)) == 1  # only the manual link remains
     run = runs(client, setup)[0]
-    assert run["tasks_found"] == 0
+    assert run["items_found"] == 0
     assert run["dropped"] == 4
 
 
@@ -259,7 +259,7 @@ def test_a_quote_that_does_not_mention_both_tasks_is_dropped(client, setup, fake
     extract(client, setup)
     assert links(client, setup) == []
     run = runs(client, setup)[0]
-    assert run["tasks_found"] == 0
+    assert run["items_found"] == 0
     assert run["dropped"] == 1
 
 

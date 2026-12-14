@@ -168,7 +168,7 @@ def _extract_dependencies(db: Session, run: ExtractionRun, prefer: str) -> None:
         edges.append((first, second))
         created += 1
     run.dropped = dropped
-    run.tasks_found = created  # for dependency runs this counts links
+    run.items_found = created  # for dependency runs this counts links
     run.status = "done"
     run.finished_at = utcnow()
     db.commit()

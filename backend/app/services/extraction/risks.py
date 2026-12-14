@@ -155,7 +155,7 @@ def _extract_risks(db: Session, run: ExtractionRun, prefer: str) -> None:
             )
         )
         created += 1
-    run.tasks_found = created  # for risk runs this counts risks
+    run.items_found = created  # for risk runs this counts risks
     run.status = "done"
     run.finished_at = utcnow()
     db.commit()

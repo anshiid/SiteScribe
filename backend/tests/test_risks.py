@@ -116,7 +116,7 @@ def test_extraction_creates_suggested_risks(client, setup, fake):
     run = runs(client, setup)[0]
     assert run["kind"] == "risks"
     assert run["status"] == "done"
-    assert run["tasks_found"] == 2
+    assert run["items_found"] == 2
 
 
 def test_risks_not_supported_by_the_text_are_dropped(client, setup, fake):

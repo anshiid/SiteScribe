@@ -140,7 +140,7 @@ def test_extraction_creates_suggested_tasks(client, setup, fake):
 
     run = runs(client, setup)[0]
     assert run["status"] == "done"
-    assert run["tasks_found"] == 2
+    assert run["items_found"] == 2
 
 
 def test_tasks_not_supported_by_the_text_are_dropped(client, setup, fake):
@@ -173,7 +173,7 @@ def test_unreadable_reply_counts_as_a_failed_chunk(client, setup, fake):
     run = runs(client, setup)[0]
     assert run["status"] == "done"
     assert run["chunks_failed"] == 1
-    assert run["tasks_found"] == 0
+    assert run["items_found"] == 0
 
 
 def test_rerun_replaces_suggestions_and_keeps_reviewed_tasks(client, setup, fake):

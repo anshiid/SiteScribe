@@ -6,7 +6,7 @@ export interface DocumentItem {
 
 export interface Run {
   id: number; document_id: number; kind: string; status: "running" | "done" | "failed";
-  tasks_found: number; dropped: number; error: string | null;
+  items_found: number; dropped: number; error: string | null;
 }
 
 export interface TimelineItem {

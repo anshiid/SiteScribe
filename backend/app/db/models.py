@@ -192,7 +192,7 @@ class ExtractionRun(Base):
     model: Mapped[str | None] = mapped_column(String(120), nullable=True)
     chunks_processed: Mapped[int] = mapped_column(default=0)
     chunks_failed: Mapped[int] = mapped_column(default=0)
-    tasks_found: Mapped[int] = mapped_column(default=0)
+    items_found: Mapped[int] = mapped_column(default=0)
     dropped: Mapped[int] = mapped_column(default=0)
     error: Mapped[str | None] = mapped_column(String(300), nullable=True)
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

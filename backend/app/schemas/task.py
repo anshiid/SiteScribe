@@ -70,7 +70,7 @@ class RunOut(BaseModel):
     model: str | None
     chunks_processed: int
     chunks_failed: int
-    tasks_found: int
+    items_found: int
     dropped: int
     error: str | None
     started_at: datetime

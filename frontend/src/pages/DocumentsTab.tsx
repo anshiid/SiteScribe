@@ -78,7 +78,7 @@ export function DocumentsTab({ projectId, isManager }: { projectId: number; isMa
         await api<Run>(`${base}/documents/${document.id}/${step.path}`, { method: "POST", body: JSON.stringify(body) });
         const run = await waitForRun(document.id);
         if (run.status === "failed") throw new Error(run.error ?? "The AI run failed.");
-        found.push(`${run.tasks_found} ${step.label}`);
+        found.push(`${run.items_found} ${step.label}`);
       }
       setSummary(`Found ${found.join(", ")}. Review them in the Review tab before they count.`);
     } catch (failure) {

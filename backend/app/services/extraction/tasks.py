@@ -194,7 +194,7 @@ def _extract(db: Session, run: ExtractionRun, prefer: str, reference: date) -> N
         )
         created += 1
     run.dropped = dropped
-    run.tasks_found = created
+    run.items_found = created
     run.status = "done"
     run.finished_at = utcnow()
     db.commit()
