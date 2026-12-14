@@ -106,18 +106,43 @@ npm install
 npm run dev                        # app on http://localhost:5173
 ```
 
-Run the tests with `pytest -q` in `backend` (184 tests) and `npm run build` in `frontend`.
+Run the tests with `pytest -q` in `backend` (218 tests) and `npm run build` in `frontend`.
 
 See [SECURITY.md](SECURITY.md) for the threat model and how to report a vulnerability.
 
+## Run with Docker
+
+Status: the images are built in CI on every push, but the running stack has not been tested end to end.
+
+Requirements: Docker Desktop, and Ollama running on the host with the model pulled (`ollama pull qwen3:4b-instruct`). Ollama stays on the host so it can use the GPU.
+
+Create a `.env` file in the repository root:
+
+```
+SECRET_KEY=<a long random string>
+```
+
+Generate one with `python -c "import secrets; print(secrets.token_urlsafe(48))"`. Other settings are listed in `.env.example`. Then:
+
+```powershell
+docker compose up --build
+docker compose exec backend python -m scripts.create_admin   # first start only, creates the first administrator
+```
+
+- App: http://localhost:8080 (nginx serves the built frontend and proxies `/api` to the backend).
+- n8n: http://localhost:5678. Import the files from `n8n/workflows/` with "Import from file" and set the bot account password in each Login node.
+- Data (database, uploads, search indexes) lives in the `sitescribe-data` volume; downloaded embedding and Whisper models live in `model-cache`. The first document upload or audio transcription downloads models, so it is slow once.
+- If the backend cannot reach Ollama, make Ollama listen on all interfaces (`OLLAMA_HOST=0.0.0.0`) and restart it.
+
 ## Known limitations
 
-- Meeting audio is transcribed locally with faster-whisper (small model, CPU); transcription accuracy has not been evaluated and long recordings take minutes. Arabic works for text-based documents (extraction, search and Q&A are evaluated on a small synthetic set), but scanned Arabic is not read because the bundled OCR models cover English and Chinese, and Arabic PDFs have not been tested. OCR for scanned English PDFs (RapidOCR on CPU) works but its accuracy has not been evaluated.
+- Meeting audio is transcribed locally with faster-whisper (small model, CPU); transcription accuracy has not been evaluated and long recordings take minutes. Arabic works for text-based documents (extraction, search and Q&A are evaluated on a small synthetic set), but scanned Arabic is not read because the bundled OCR models cover English and Chinese, and Arabic PDFs and Arabic audio have not been tested. OCR for scanned English PDFs (RapidOCR on CPU) works but its accuracy has not been evaluated.
 - The optional external AI provider (IFM) is implemented but has not been tested end to end.
 - The small local model sometimes misreads tool results in the agent; for exact numbers use the health and digest views.
 - Rate limiting is in memory and per process.
+- The Docker Compose setup is built in CI on every push, but the running stack has not been tested end to end (no Docker on the development machine). Container-to-Ollama access, runtime model downloads and the n8n import are unverified.
 - The frontend has a TypeScript build check but no automated tests yet.
 
 ## Repository layout
 
-`backend/` FastAPI app, services, Alembic migrations, MCP server, evaluation harness and tests. `frontend/` React + TypeScript app. `n8n/workflows/` exported workflows (passwords replaced by `CHANGE_ME`).
+`backend/` FastAPI app, services, Alembic migrations, MCP server, evaluation harness and tests. `frontend/` React + TypeScript app. `n8n/workflows/` exported workflows (passwords replaced by `CHANGE_ME`; their URLs point at the Compose service name `backend`, so change them to `127.0.0.1:8000` if you run n8n with npx). `docker-compose.yml`, `backend/Dockerfile`, `frontend/Dockerfile` and `frontend/nginx.conf` hold the container setup.
