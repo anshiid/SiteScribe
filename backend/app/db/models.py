@@ -127,6 +127,7 @@ class DocumentChunk(Base):
     workspace_id: Mapped[int] = mapped_column(ForeignKey("workspaces.id"), index=True)
     chunk_index: Mapped[int]
     page_number: Mapped[int | None] = mapped_column(nullable=True)
+    start_seconds: Mapped[int | None] = mapped_column(nullable=True)
     text: Mapped[str] = mapped_column(Text)
     embedding_id: Mapped[int | None] = mapped_column(nullable=True, index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

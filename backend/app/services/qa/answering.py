@@ -41,10 +41,11 @@ class Answer:
 
 
 def citation_label(hit: SearchHit) -> str:
-    page = hit.chunk.page_number
     filename = hit.document.filename
-    if hit.document.file_type == "audio" and page is not None:
-        return f"{filename}, at {format_timestamp(page)}"
+    start = getattr(hit.chunk, "start_seconds", None)
+    if hit.document.file_type == "audio" and start is not None:
+        return f"{filename}, at {format_timestamp(start)}"
+    page = hit.chunk.page_number
     return f"{filename}, p. {page}" if page else filename
 
 

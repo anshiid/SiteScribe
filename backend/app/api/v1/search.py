@@ -5,6 +5,7 @@ from app.core.rate_limit import limiter
 from app.db.models import Role, User
 from app.schemas.search import SearchHitOut, SearchRequest
 from app.services.access import get_accessible_project
+from app.services.qa.answering import citation_label
 from app.services.retrieval.embeddings import EmbeddingUnavailable
 from app.services.retrieval.indexing import reindex_project
 from app.services.retrieval.search import SearchHit, hybrid_search
@@ -23,7 +24,7 @@ def _to_out(hit: SearchHit) -> SearchHitOut:
         filename=filename,
         doc_type=hit.document.doc_type,
         page_number=page,
-        citation=f"{filename}, p. {page}" if page else filename,
+        citation=citation_label(hit),
         text=hit.chunk.text,
         score=round(hit.score, 5),
         vector_rank=hit.vector_rank,

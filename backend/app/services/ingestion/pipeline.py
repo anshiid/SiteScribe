@@ -41,6 +41,7 @@ def process_document(db: Session, document_id: int) -> None:
     try:
         extracted = extract(absolute_path(document.stored_path), document.file_type)
         chunks: list[DocumentChunk] = []
+        is_audio = document.file_type == "audio"
         for page_number, text in extracted.pages:
             for piece in chunk_text(normalize_text(text)):
                 chunks.append(
@@ -49,7 +50,8 @@ def process_document(db: Session, document_id: int) -> None:
                         project_id=document.project_id,
                         workspace_id=document.workspace_id,
                         chunk_index=len(chunks),
-                        page_number=page_number,
+                        page_number=None if is_audio else page_number,
+                        start_seconds=page_number if is_audio else None,
                         text=piece,
                     )
                 )

@@ -74,10 +74,10 @@ def test_audio_types_are_allowed_and_checked_by_content():
 
 
 def test_citation_label_shows_time_for_audio_and_pages_for_pdf():
-    def hit(file_type, page, name):
-        return SimpleNamespace(chunk=SimpleNamespace(page_number=page), document=SimpleNamespace(filename=name, file_type=file_type))
+    def hit(file_type, page, name, start=None):
+        return SimpleNamespace(chunk=SimpleNamespace(page_number=page, start_seconds=start), document=SimpleNamespace(filename=name, file_type=file_type))
 
-    assert citation_label(hit("audio", 754, "m.wav")) == "m.wav, at 12:34"
-    assert citation_label(hit("audio", 0, "m.wav")) == "m.wav, at 0:00"
+    assert citation_label(hit("audio", None, "m.wav", 754)) == "m.wav, at 12:34"
+    assert citation_label(hit("audio", None, "m.wav", 0)) == "m.wav, at 0:00"
     assert citation_label(hit("pdf", 2, "r.pdf")) == "r.pdf, p. 2"
     assert citation_label(hit("txt", None, "n.txt")) == "n.txt"

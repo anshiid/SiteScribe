@@ -41,9 +41,10 @@ def _clean_source_text(text: str) -> str:
 
 
 def _page_attribute(hit) -> str:
+    start = getattr(hit.chunk, "start_seconds", None)
+    if hit.document.file_type == "audio" and start is not None:
+        return f' time="{format_timestamp(start)}"'
     number = hit.chunk.page_number
-    if hit.document.file_type == "audio" and number is not None:
-        return f' time="{format_timestamp(number)}"'
     return f' page="{number}"' if number else ""
 
 
