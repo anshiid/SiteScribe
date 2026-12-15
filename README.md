@@ -1,5 +1,7 @@
 # SiteScribe
 
+[![CI](https://github.com/anshiid/SiteScribe/actions/workflows/ci.yml/badge.svg)](https://github.com/anshiid/SiteScribe/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 AI project intelligence for construction and engineering teams. SiteScribe reads project documents and meeting notes, extracts tasks, deadlines, owners, risks and dependencies, computes delays and an explainable health score, and answers questions with citations. It runs fully on your own machine with a local model, at zero cost.
 
 ## What it does
@@ -146,3 +148,7 @@ docker compose exec backend python -m scripts.create_admin   # first start only,
 ## Repository layout
 
 `backend/` FastAPI app, services, Alembic migrations, MCP server, evaluation harness and tests. `frontend/` React + TypeScript app. `n8n/workflows/` exported workflows (passwords replaced by `CHANGE_ME`; their URLs point at the Compose service name `backend`, so change them to `127.0.0.1:8000` if you run n8n with npx). `docker-compose.yml`, `backend/Dockerfile`, `frontend/Dockerfile` and `frontend/nginx.conf` hold the container setup.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
