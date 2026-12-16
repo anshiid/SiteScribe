@@ -1,10 +1,13 @@
 import "../project.css";
 import "../project2.css";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Link, Navigate, NavLink, useParams } from "react-router-dom";
+import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { api } from "../api";
 import { useAuth } from "../auth";
 import { ProjectSettings } from "../components/ProjectForm";
+import { AddMenu } from "../components/AddMenu";
+import { SectionMenu, type SectionItem } from "../components/SectionMenu";
 import { Shell } from "../components/Shell";
 import { TowerGauge } from "../components/TowerGauge";
 import { STATUS_LABEL } from "../labels";
@@ -87,6 +90,22 @@ export default function ProjectPage() {
     },
   });
 
+  const navigate = useNavigate();
+  const [addFor, setAddFor] = useState<string | null>(null);
+  const activeTab = tab ?? "tasks";
+  useEffect(() => {
+    setAddFor((value) => (value && value !== activeTab ? null : value));
+  }, [activeTab]);
+  useEffect(() => {
+    if (addFor !== activeTab) return undefined;
+    const timer = window.setTimeout(() => {
+      const form = document.querySelector<HTMLElement>(".composer .formbar, .composer .member-add");
+      form?.scrollIntoView({ block: "center", behavior: "smooth" });
+      form?.querySelector<HTMLElement>("input, select, textarea")?.focus({ preventScroll: true });
+    }, 150);
+    return () => window.clearTimeout(timer);
+  }, [addFor, activeTab]);
+
   if (!user || !valid) return <Navigate to="/" replace />;
   const base = `/${user.role}/projects/${id}`;
   const current = tab ?? "tasks";
@@ -104,6 +123,26 @@ export default function ProjectPage() {
     );
   }
 
+  const addOptions = [
+    ...(isManager ? [{ key: "tasks", label: "New task" }, { key: "risks", label: "New risk" }] : []),
+    { key: "documents", label: "Upload document" },
+    ...(isManager ? [{ key: "members", label: "Add member" }] : []),
+  ];
+  const pick = (key: string) => {
+    setAddFor(key);
+    if (key !== current) navigate(`${base}/${key}`);
+  };
+
+  const sections: SectionItem[] = [
+    { key: "tasks", label: "Tasks", to: `${base}/tasks` },
+    { key: "risks", label: "Risks", to: `${base}/risks` },
+    { key: "timeline", label: "Timeline", to: `${base}/timeline` },
+    { key: "documents", label: "Documents", to: `${base}/documents` },
+    { key: "assistant", label: "Assistant", to: `${base}/assistant` },
+    { key: "members", label: "Members", to: `${base}/members` },
+    ...(isManager ? [{ key: "review", label: "Review", to: `${base}/review`, badge: waiting.data || undefined }] : []),
+  ];
+
   return (
     <Shell title={project.data?.name ?? "Project"} subtitle={project.data?.description ?? undefined}>
       <Link className="back plain" to={`/${user.role}`}>
@@ -111,20 +150,13 @@ export default function ProjectPage() {
       </Link>
       {isManager && project.data ? <ProjectSettings project={project.data} /> : null}
       {health.data ? <HealthBlock health={health.data} /> : null}
-      <nav className="tabs" aria-label="Project sections">
-        <NavLink to={`${base}/tasks`}>Tasks</NavLink>
-        <NavLink to={`${base}/risks`}>Risks</NavLink>
-        <NavLink to={`${base}/timeline`}>Timeline</NavLink>
-        <NavLink to={`${base}/documents`}>Documents</NavLink>
-        <NavLink to={`${base}/assistant`}>Assistant</NavLink>
-        <NavLink to={`${base}/members`}>Members</NavLink>
-        {isManager ? (
-          <NavLink to={`${base}/review`}>
-            Review
-            {waiting.data ? <span className="badge">{waiting.data}</span> : null}
-          </NavLink>
+      <div className="project-bar">
+        <SectionMenu items={sections} current={current} />
+        {addOptions.length > 0 ? (
+          <AddMenu items={addOptions} active={addFor === current} onPick={pick} onClose={() => setAddFor(null)} />
         ) : null}
-      </nav>
+      </div>
+      <div className={`composer${addFor === current ? " is-adding" : ""}`}>
       {current === "tasks" ? <TasksTab projectId={id} isManager={isManager} userId={user.id} /> : null}
       {current === "risks" ? <RisksTab projectId={id} isManager={isManager} /> : null}
       {current === "timeline" ? <TimelineTab projectId={id} /> : null}
@@ -132,6 +164,7 @@ export default function ProjectPage() {
       {current === "assistant" ? <AssistantTab projectId={id} /> : null}
       {current === "members" ? <MembersTab projectId={id} isManager={isManager} /> : null}
       {current === "review" ? <ReviewTab projectId={id} /> : null}
+      </div>
     </Shell>
   );
 }

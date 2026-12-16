@@ -3,8 +3,8 @@ import { api } from "../api";
 import type { Task } from "../types";
 import type { TimelineData } from "../types2";
 
-const NAVY = "#14213D";
-const CORAL = "#FF6B5B";
+const NAVY = "#2A3032";
+const CORAL = "#B5412C";
 const DAY = 86_400_000;
 const LABEL = 240;
 const CHART = 680;
@@ -92,7 +92,7 @@ export function TimelineTab({ projectId }: { projectId: number }) {
             </g>
           ))}
           <line x1={x(today)} y1={TOP - 8} x2={x(today)} y2={height - 16} stroke={CORAL} strokeWidth="2" strokeDasharray="5 4" />
-          <text x={x(today)} y={38} fontSize="12" fontWeight="700" textAnchor="middle" fill="#B8321F">
+          <text x={x(today)} y={38} fontSize="12" fontWeight="700" textAnchor="middle" fill="#A83A28">
             Today
           </text>
           {data.edges.map((edge) => {

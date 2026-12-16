@@ -3,9 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { ApiError, type Role } from "../api";
 import { useAuth } from "../auth";
 import { PORTALS } from "../portals";
-import { RoleGlyph } from "./Glyphs";
 
-export function LoginBox({ role, focused }: { role: Role; focused: boolean }) {
+export function LoginBox({ role }: { role: Role }) {
   const { signIn } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
@@ -28,21 +27,32 @@ export function LoginBox({ role, focused }: { role: Role; focused: boolean }) {
   }
 
   return (
-    <form className={`pass${focused ? " is-focus" : ""}`} onSubmit={submit} aria-labelledby={`${role}-title`}>
-      <div className="pass-head">
-        <RoleGlyph role={role} />
-        <div>
-          <h2 id={`${role}-title`}>{PORTALS[role].short}</h2>
-          <p className="blurb">{PORTALS[role].blurb}</p>
-        </div>
-      </div>
+    <form className="pass" onSubmit={submit} aria-labelledby={`${role}-title`}>
+      <h2 id={`${role}-title`}>{PORTALS[role].short}</h2>
       <div className="field">
         <label htmlFor={`${role}-email`}>Email</label>
-        <input id={`${role}-email`} type="email" name={focused ? "email" : role + "-email"} autoComplete={focused ? "username" : "off"} autoFocus={focused} required value={email} onChange={(e) => setEmail(e.target.value)} />
+        <input
+          id={`${role}-email`}
+          type="email"
+          name="email"
+          autoComplete="username"
+          autoFocus
+          required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
       </div>
       <div className="field">
         <label htmlFor={`${role}-password`}>Password</label>
-        <input id={`${role}-password`} type="password" name={focused ? "password" : role + "-secret"} autoComplete={focused ? "current-password" : "new-password"} required value={password} onChange={(e) => setPassword(e.target.value)} />
+        <input
+          id={`${role}-password`}
+          type="password"
+          name="password"
+          autoComplete="current-password"
+          required
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
       </div>
       {error ? (
         <p className="error" role="alert">
@@ -55,4 +65,3 @@ export function LoginBox({ role, focused }: { role: Role; focused: boolean }) {
     </form>
   );
 }
-

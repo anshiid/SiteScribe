@@ -1,0 +1,35 @@
+/* timeline, documents, assistant */
+.key { display: inline-block; width: 12px; height: 12px; margin-right: 0.4rem; vertical-align: -1px; border: 1.5px solid var(--ink); background: var(--ink); border-radius: 3px; }
+.key-late { background: var(--red); border-color: var(--red); }
+.key-risk { box-shadow: 0 0 0 2px var(--red); }
+.legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin: 0 0 1rem; color: var(--muted); }
+.timeline-scroll { overflow-x: auto; border-radius: 20px; background: var(--sheet); margin-bottom: 1rem; }
+.timeline-scroll svg { display: block; min-width: 820px; width: 100%; height: auto; }
+.timeline-scroll text { font-family: var(--body); }
+
+.chip-doc-ready { background: var(--ink); color: var(--paper); }
+.chip-doc-pending, .chip-doc-processing { border-style: dashed; }
+.chip-doc-failed { background: var(--red); border-color: var(--red); color: #fff; }
+.row-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.row-actions .button, .row-actions .button-ghost { min-height: 2.75rem; padding: 0 1.1rem; font-size: 0.95rem; }
+.notice { padding: 0.85rem 1.1rem; border-left: 4px solid var(--gold); background: var(--sheet); border-radius: 0 14px 14px 0; margin-bottom: 1rem; }
+
+.chat { display: grid; gap: 1rem; }
+.chat-log { display: grid; gap: 0.9rem; min-height: 6rem; }
+.bubble { max-width: 46rem; padding: 0.9rem 1.15rem; border-radius: 20px; white-space: pre-wrap; }
+.bubble-user { justify-self: end; background: var(--ink); color: var(--paper); border-bottom-right-radius: 6px; }
+.bubble-assistant { justify-self: start; background: var(--sheet); box-shadow: 0 10px 24px -18px rgba(42, 48, 50, 0.5); border-bottom-left-radius: 6px; }
+.bubble small { display: block; margin-top: 0.5rem; color: var(--muted); }
+.bubble-user small { color: var(--muted-on-ink, #c9c6bb); }
+.action-card { margin-top: 0.75rem; padding: 0.85rem 1rem; border-radius: 14px; background: var(--paper-2); white-space: normal; }
+.action-card p { margin-bottom: 0.5rem; }
+.action-card .actions { margin: 0; }
+.chat-form { display: flex; gap: 0.75rem; }
+.chat-form input { flex: 1; min-width: 0; font: inherit; min-height: 3.2rem; padding: 0 1.2rem; background: #fff; border: 1.5px solid rgba(42, 48, 50, 0.4); border-radius: 999px; color: var(--ink); }
+.starters { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+
+@media (max-width: 560px) {
+  .bubble { max-width: 100%; }
+  .chat-form { flex-direction: column; }
+  .chat-form .button { width: 100%; }
+}

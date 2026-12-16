@@ -1,30 +1,38 @@
+/* admin and manager forms, people, invitations, AI settings */
 .tools { display: flex; justify-content: flex-end; margin: 0 0 1rem; }
-.button.quiet { background: transparent; color: var(--navy); border: 1px solid var(--navy); }
-.button.quiet:hover { background: rgba(20, 33, 61, 0.08); }
-.button.small { padding: 0.65rem 1.1rem; font-size: 0.92rem; }
-.form-card { background: #fffaf0; border: 1px solid rgba(20, 33, 61, 0.2); border-radius: 10px; padding: 1.25rem; margin: 0 0 1.25rem; color: var(--navy); display: grid; gap: 0.9rem; max-width: 42rem; }
-.form-card h2 { font-size: 1.25rem; }
+.button.quiet { background: transparent; color: var(--ink); border: 1.5px solid var(--ink); }
+.button.quiet:hover { background: var(--ink); color: var(--paper); }
+.button.small { min-height: 2.75rem; padding: 0 1.2rem; font-size: 0.92rem; }
+.form-card { background: var(--sheet); border-radius: 22px; padding: 1.5rem; margin: 0 0 1.25rem; color: var(--ink); display: grid; gap: 0.9rem; max-width: 42rem; box-shadow: 0 16px 34px -26px rgba(42, 48, 50, 0.5); }
+.form-card h2 { font-size: 1.3rem; }
 .form-card label { display: grid; gap: 0.3rem; font-weight: 600; font-size: 0.9rem; }
-.form-card input, .form-card select, .form-card textarea { font: 400 1rem/1.4 var(--body); color: var(--navy); background: #fff; border: 1px solid rgba(20, 33, 61, 0.35); border-radius: 6px; padding: 0.6rem 0.7rem; width: 100%; }
+.form-card input, .form-card select, .form-card textarea { font: 400 1rem/1.4 var(--body); color: var(--ink); background: #fff; border: 1.5px solid rgba(42, 48, 50, 0.35); border-radius: 12px; padding: 0.7rem 0.9rem; width: 100%; min-height: 3rem; }
 .form-card textarea { min-height: 5.5rem; resize: vertical; }
-.form-card .error { color: var(--coral-ink); }
+.form-card .error { color: var(--red); }
 .form-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; }
-.member-add { display: flex; gap: 0.75rem; align-items: end; flex-wrap: wrap; max-width: 42rem; margin: 0 0 1.25rem; color: var(--navy); }
+.member-add { display: flex; gap: 0.75rem; align-items: end; flex-wrap: wrap; max-width: 42rem; margin: 0 0 1.25rem; color: var(--ink); }
 .member-add label { display: grid; gap: 0.3rem; font-weight: 600; font-size: 0.9rem; flex: 1; min-width: 14rem; }
-.member-add select { font: 400 1rem/1.4 var(--body); color: var(--navy); background: #fff; border: 1px solid rgba(20, 33, 61, 0.35); border-radius: 6px; padding: 0.6rem 0.7rem; }
+.member-add select { font: 400 1rem/1.4 var(--body); color: var(--ink); background: #fff; border: 1.5px solid rgba(42, 48, 50, 0.35); border-radius: 12px; padding: 0.7rem 0.9rem; min-height: 3rem; }
 .invite-link input { font: 400 0.95rem/1.4 ui-monospace, Consolas, monospace; }
 .invite-link p { font-size: 0.95rem; }
 .usage-range { margin: 0 0 0.75rem; }
-.usage-range label { display: grid; gap: 0.3rem; font-weight: 600; font-size: 0.9rem; max-width: 14rem; color: var(--navy); }
-.usage-range select { font: 400 1rem/1.4 var(--body); color: var(--navy); background: #fff; border: 1px solid rgba(20, 33, 61, 0.35); border-radius: 6px; padding: 0.5rem 0.7rem; }
+.usage-range label { display: grid; gap: 0.3rem; font-weight: 600; font-size: 0.9rem; max-width: 14rem; color: var(--ink); }
+.usage-range select { font: 400 1rem/1.4 var(--body); color: var(--ink); background: #fff; border: 1.5px solid rgba(42, 48, 50, 0.35); border-radius: 12px; padding: 0.55rem 0.9rem; min-height: 2.75rem; }
 .table-wrap { overflow-x: auto; }
-table.usage { border-collapse: collapse; width: 100%; color: var(--navy); font-size: 0.95rem; }
-table.usage th, table.usage td { text-align: left; padding: 0.55rem 0.75rem; border-bottom: 1px solid rgba(20, 33, 61, 0.2); white-space: nowrap; }
+table.usage { border-collapse: collapse; width: 100%; color: var(--ink); font-size: 0.95rem; }
+table.usage th, table.usage td { text-align: left; padding: 0.6rem 0.8rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
 table.usage th { font-weight: 650; }
-.brief .button.quiet { color: var(--cream); border-color: var(--cream); }
-.brief .button.quiet:hover { background: rgba(244, 237, 224, 0.14); }
+.brief .button.quiet { color: var(--sheet); border-color: rgba(247, 245, 238, 0.6); }
+.brief .button.quiet:hover { background: rgba(247, 245, 238, 0.14); color: var(--sheet); }
 .brief .button.quiet:disabled { opacity: 0.45; cursor: not-allowed; }
-.brief .error { color: var(--coral); }
-.brief .usage-range label { color: var(--cream); }
-.brief table.usage { color: var(--cream); }
-.brief table.usage th, .brief table.usage td { border-bottom-color: rgba(244, 237, 224, 0.25); }
+.brief .error { color: var(--gold); }
+.brief .usage-range label { color: var(--sheet); }
+.brief table.usage { color: var(--sheet); }
+.brief table.usage th, .brief table.usage td { border-bottom-color: rgba(247, 245, 238, 0.25); }
+.brief .form-card, .brief .form-card label { color: var(--ink); }
+
+@media (max-width: 560px) {
+  .form-card { padding: 1.1rem; border-radius: 18px; }
+  .tools { justify-content: stretch; }
+  .tools .button { width: 100%; }
+}
