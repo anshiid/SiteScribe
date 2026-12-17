@@ -2,6 +2,7 @@ import json
 from types import SimpleNamespace
 
 import pytest
+from sqlalchemy import func, select
 
 from app.db import models
 from app.llm import router as llm_router
@@ -223,3 +224,89 @@ def test_task_list_results_state_what_they_are(client, setup, install):
     provider = install(act(action="list_tasks", overdue=True), final("ok"))
     chat(client, setup, "Which are late?")
     assert "Found 1 overdue tasks" in provider.calls[1][-1]["content"]
+
+
+def test_a_repeated_lookup_is_not_run_twice(client, setup, install):
+    make_task(client, setup, "Order steel")
+    provider = install(act(action="list_tasks"), act(action="list_tasks"), final("Here you go."))
+    body = chat(client, setup, "What is missing?").json()
+    assert body["answer"] == "Here you go."
+    assert [s["tool"] for s in body["steps"]] == ["list_tasks"]
+    assert "already ran this exact request" in provider.calls[-1][-1]["content"]
+
+
+def test_the_last_step_has_to_answer(client, setup, install):
+    provider = install(
+        act(action="list_tasks"),
+        act(action="list_risks"),
+        act(action="get_project_health"),
+        act(action="search_documents", query="steel"),
+        act(action="search_documents", query="port"),
+        final("Wrapped up."),
+    )
+    body = chat(client, setup, "What is missing?").json()
+    assert len(provider.calls) == MAX_STEPS
+    assert body["answer"] == "Wrapped up."
+    assert "no steps left" in provider.calls[-1][-1]["content"]
+
+
+def test_the_prompt_asks_for_numbered_lists_without_ids(client, setup, install):
+    provider = install(final("ok"))
+    chat(client, setup, "Which tasks are late?")
+    system = provider.calls[0][0]["content"]
+    assert "numbered list" in system
+    assert "internal ids" in system
+
+
+def sessions_url(s):
+    return f"{base(s)}/agent/sessions"
+
+
+def make_session(client, s, install, question, token=None):
+    install(final("Answer to " + question))
+    return chat(client, s, question, token=token).json()["session_id"]
+
+
+def test_selected_chats_can_be_cleared_and_the_rest_stay(client, setup, install):
+    first = make_session(client, setup, install, "First question")
+    second = make_session(client, setup, install, "Second question")
+    third = make_session(client, setup, install, "Third question")
+    cleared = client.post(f"{sessions_url(setup)}/clear", json={"ids": [first, second]}, headers=headers(setup.token))
+    assert cleared.status_code == 200
+    assert cleared.json() == {"deleted": 2}
+    left = client.get(sessions_url(setup), headers=headers(setup.token)).json()
+    assert [s["id"] for s in left] == [third]
+    assert client.get(f"{sessions_url(setup)}/{first}/messages", headers=headers(setup.token)).status_code == 404
+
+
+def test_all_chats_can_be_cleared(client, setup, install):
+    make_session(client, setup, install, "First question")
+    make_session(client, setup, install, "Second question")
+    cleared = client.post(f"{sessions_url(setup)}/clear", json={"clear_all": True}, headers=headers(setup.token))
+    assert cleared.json() == {"deleted": 2}
+    assert client.get(sessions_url(setup), headers=headers(setup.token)).json() == []
+
+
+def test_clearing_never_touches_another_persons_chats(client, setup, install):
+    mine = make_session(client, setup, install, "My question")
+    member = token_for(client, "member", "ahmed@example.com")
+    assert client.post(f"{sessions_url(setup)}/clear", json={"ids": [mine]}, headers=headers(member)).json() == {"deleted": 0}
+    assert client.post(f"{sessions_url(setup)}/clear", json={"clear_all": True}, headers=headers(member)).json() == {"deleted": 0}
+    left = client.get(sessions_url(setup), headers=headers(setup.token)).json()
+    assert [s["id"] for s in left] == [mine]
+
+
+def test_a_clear_request_must_choose_exactly_one_way(client, setup):
+    url = f"{sessions_url(setup)}/clear"
+    assert client.post(url, json={}, headers=headers(setup.token)).status_code == 422
+    assert client.post(url, json={"ids": [1], "clear_all": True}, headers=headers(setup.token)).status_code == 422
+
+
+def test_clearing_also_removes_messages_and_pending_actions(client, setup, install, db_session):
+    install(act(action="create_task", title="Order cement"), final("Proposed."))
+    assert chat(client, setup, "Create a task").json()["pending_actions"]
+    client.post(f"{sessions_url(setup)}/clear", json={"clear_all": True}, headers=headers(setup.token))
+    db_session.expire_all()
+    assert db_session.scalar(select(func.count()).select_from(models.ChatMessage)) == 0
+    assert db_session.scalar(select(func.count()).select_from(models.AgentAction)) == 0
+    assert client.get(f"{base(setup)}/agent/actions", headers=headers(setup.token)).json() == []

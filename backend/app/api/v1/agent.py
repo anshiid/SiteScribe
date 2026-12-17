@@ -1,7 +1,7 @@
 import json
 
 from fastapi import APIRouter, HTTPException, Request
-from sqlalchemy import select
+from sqlalchemy import delete, select
 
 from app.api.deps import CurrentUser, DbSession
 from app.core.rate_limit import limiter
@@ -12,6 +12,7 @@ from app.schemas.agent import (
     ActionOut,
     ChatRequest,
     ChatResponse,
+    ClearRequest,
     MessageOut,
     SessionOut,
     StepOut,
@@ -111,6 +112,24 @@ def session_messages(project_id: int, session_id: int, db: DbSession, user: Curr
     session = _own_session(db, project, user, session_id)
     query = select(ChatMessage).where(ChatMessage.session_id == session.id).order_by(ChatMessage.id)
     return db.scalars(query).all()
+
+
+@router.post("/sessions/clear")
+def clear_sessions(project_id: int, body: ClearRequest, db: DbSession, user: CurrentUser):
+    """Delete some or all of the caller's own chats in this project, with their messages and actions."""
+    project = get_accessible_project(db, user, project_id)
+    if body.clear_all == (body.ids is not None):
+        raise HTTPException(422, "Send either ids or clear_all")
+    query = select(ChatSession.id).where(ChatSession.project_id == project.id, ChatSession.user_id == user.id)
+    if body.ids is not None:
+        query = query.where(ChatSession.id.in_(body.ids))
+    ids = list(db.scalars(query).all())
+    if ids:
+        db.execute(delete(AgentAction).where(AgentAction.session_id.in_(ids)))
+        db.execute(delete(ChatMessage).where(ChatMessage.session_id.in_(ids)))
+        db.execute(delete(ChatSession).where(ChatSession.id.in_(ids)))
+        db.commit()
+    return {"deleted": len(ids)}
 
 
 @router.get("/actions", response_model=list[ActionOut])

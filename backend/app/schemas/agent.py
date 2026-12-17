@@ -52,3 +52,10 @@ class MessageOut(BaseModel):
     created_at: datetime
 
     model_config = {"from_attributes": True}
+
+
+class ClearRequest(BaseModel):
+    """Send either ids (clear these chats) or clear_all (clear every chat of this project)."""
+
+    ids: list[int] | None = None
+    clear_all: bool = False
