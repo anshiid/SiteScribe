@@ -139,7 +139,8 @@ def list_tasks(
     project = get_accessible_project(db, user, project_id)
     query = _base_query().where(Task.project_id == project.id)
     if user.role == Role.MEMBER.value:
-        query = query.where(Task.review_state == "confirmed")  # members never see unreviewed AI output
+        # members never see unreviewed AI output, and only the tasks assigned to them
+        query = query.where(Task.review_state == "confirmed", Task.owner_user_id == user.id)
     elif review_state:
         query = query.where(Task.review_state == review_state)
     if status:
@@ -197,7 +198,7 @@ def review_tasks(project_id: int, body: ReviewRequest, db: DbSession, user: User
 def get_task(project_id: int, task_id: int, db: DbSession, user: CurrentUser):
     project = get_accessible_project(db, user, project_id)
     task = _load(db, project, task_id)
-    if user.role == Role.MEMBER.value and task.review_state != "confirmed":
+    if user.role == Role.MEMBER.value and (task.review_state != "confirmed" or task.owner_user_id != user.id):
         raise HTTPException(404, "Task not found")
     return task
 

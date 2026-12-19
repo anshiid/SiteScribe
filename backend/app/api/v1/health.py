@@ -4,7 +4,7 @@ from fastapi import APIRouter
 from sqlalchemy import select
 
 from app.api.deps import CurrentUser, DbSession
-from app.db.models import Project, Risk, Task, TaskDependency
+from app.db.models import Project, Risk, Role, Task, TaskDependency
 from app.schemas.health import (
     DeductionOut,
     HealthOut,
@@ -21,11 +21,15 @@ from app.services.analysis.health import RiskInfo, TaskInfo, analyze, compute_de
 router = APIRouter(prefix="/projects/{project_id}", tags=["health"])
 
 
-def _load(db, project: Project):
-    """Only confirmed data counts: unreviewed AI output never changes a score."""
-    tasks = db.scalars(
-        select(Task).where(Task.project_id == project.id, Task.review_state == "confirmed")
-    ).all()
+def _load(db, project: Project, user=None):
+    """Only confirmed data counts: unreviewed AI output never changes a score.
+
+    A team member sees only the tasks assigned to them, so for a member the analysis covers just those.
+    """
+    query = select(Task).where(Task.project_id == project.id, Task.review_state == "confirmed")
+    if user is not None and user.role == Role.MEMBER.value:
+        query = query.where(Task.owner_user_id == user.id)
+    tasks = db.scalars(query).all()
     task_ids = {task.id for task in tasks}
     links = [
         link
@@ -65,7 +69,7 @@ def project_health(
 ):
     project = get_accessible_project(db, user, project_id)
     today = as_of or date.today()
-    _, infos, links, risks = _load(db, project)
+    _, infos, links, risks = _load(db, project, user)
     result = analyze(infos, [(link.task_id, link.depends_on_task_id) for link in links], risks, today)
     return HealthOut(
         as_of=today,
@@ -88,7 +92,7 @@ def project_timeline(
 ):
     project = get_accessible_project(db, user, project_id)
     today = as_of or date.today()
-    tasks, infos, links, risks = _load(db, project)
+    tasks, infos, links, risks = _load(db, project, user)
     pairs = [(link.task_id, link.depends_on_task_id) for link in links]
     result = analyze(infos, pairs, risks, today)
     layers = compute_depths({task.id for task in tasks}, pairs)

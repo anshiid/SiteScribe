@@ -51,10 +51,22 @@ def test_search_returns_cited_passages(client, setup):
 
 def test_tasks_risks_and_health_are_formatted(client, setup):
     base = f"/api/v1/projects/{setup.project_id}"
-    client.post(f"{base}/tasks", json={"title": "Late job", "due_date": "2020-01-01"}, headers=headers(setup.token))
+    members = client.get(f"{base}/members", headers=headers(setup.token)).json()
+    ahmed = next(m["id"] for m in members if m["email"] == "ahmed@example.com")
+    client.post(
+        f"{base}/tasks",
+        json={"title": "Late job", "due_date": "2020-01-01", "owner_user_id": ahmed},
+        headers=headers(setup.token),
+    )
+    client.post(
+        f"{base}/tasks",
+        json={"title": "Unassigned foundation work", "due_date": "2020-01-01"},
+        headers=headers(setup.token),
+    )
     client.post(f"{base}/risks", json={"title": "Crane breakdown", "severity": "high"}, headers=headers(setup.token))
     api = api_for(client, "ahmed@example.com", "member")
     assert "Late job" in tools.list_tasks(api, setup.project_id, overdue=True)
+    assert "Unassigned foundation work" not in tools.list_tasks(api, setup.project_id, overdue=True)
     assert "Crane breakdown" in tools.list_risks(api, setup.project_id, severity="high")
     health = tools.get_project_health(api, setup.project_id)
     assert "Health:" in health

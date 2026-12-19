@@ -150,6 +150,11 @@ export default function ProjectPage() {
       </Link>
       {isManager && project.data ? <ProjectSettings project={project.data} /> : null}
       {health.data ? <HealthBlock health={health.data} /> : null}
+      {!isManager ? (
+        <p className="muted" style={{ marginBottom: "0.75rem" }}>
+          You see the tasks assigned to you.
+        </p>
+      ) : null}
       <div className="project-bar">
         <SectionMenu items={sections} current={current} />
         {addOptions.length > 0 ? (

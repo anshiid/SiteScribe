@@ -207,6 +207,17 @@ def test_members_see_only_confirmed_links(client, setup, fake):
     assert extract(client, setup, token=member).status_code == 403
 
     review(client, setup, [link_id])
+    # confirmed, but the member owns neither task, so the link stays hidden from them
+    assert links(client, setup, token=member) == []
+
+    members = client.get(f"/api/v1/projects/{setup.project_id}/members", headers=headers(setup.token)).json()
+    ahmed = next(m["id"] for m in members if m["email"] == "ahmed@example.com")
+    for task_id in (setup.electrical, setup.ceiling):
+        client.patch(
+            f"/api/v1/projects/{setup.project_id}/tasks/{task_id}",
+            json={"owner_user_id": ahmed},
+            headers=headers(setup.token),
+        )
     assert len(links(client, setup, token=member)) == 1
 
 

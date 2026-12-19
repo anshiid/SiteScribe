@@ -116,6 +116,8 @@ def _keywords(text: str) -> list[str]:
 
 def _list_tasks(ctx: ToolContext, args: dict) -> str:
     confirmed = (Task.project_id == ctx.project.id, Task.review_state == "confirmed")
+    if not _is_manager(ctx.user):  # team members see only the tasks assigned to them
+        confirmed = (*confirmed, Task.owner_user_id == ctx.user.id)
     stmt = select(Task).where(*confirmed)
     raw_status = str(args.get("status") or "").strip().lower()
     overdue_only = args.get("overdue") in (True, "true") or raw_status == "overdue"
@@ -180,7 +182,7 @@ def _get_project_health(ctx: ToolContext, args: dict) -> str:
     from app.api.v1.health import _load
 
     as_of = _date(args.get("as_of"), "as_of") or date.today()
-    _, infos, links, risks = _load(ctx.db, ctx.project)
+    _, infos, links, risks = _load(ctx.db, ctx.project, ctx.user)
     result = analyze(infos, [(link.task_id, link.depends_on_task_id) for link in links], risks, as_of)
     if result.status == "no_data":
         return "There is no confirmed project data yet."

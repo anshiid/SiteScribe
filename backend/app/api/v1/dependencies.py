@@ -141,11 +141,14 @@ def list_dependencies(
     project = get_accessible_project(db, user, project_id)
     query = _base_query().where(TaskDependency.project_id == project.id)
     if user.role == Role.MEMBER.value:
-        # Members never see unreviewed AI output, or links to tasks they cannot see.
+        # Members never see unreviewed AI output, or links to tasks they cannot see:
+        # they see only links between tasks assigned to them.
         query = query.where(
             TaskDependency.review_state == "confirmed",
             Dependent.review_state == "confirmed",
             Predecessor.review_state == "confirmed",
+            Dependent.owner_user_id == user.id,
+            Predecessor.owner_user_id == user.id,
         )
     elif review_state:
         query = query.where(TaskDependency.review_state == review_state)

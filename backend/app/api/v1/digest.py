@@ -43,7 +43,7 @@ def digest(db: DbSession, user: CurrentUser, as_of: date | None = None):
 
     entries: list[DigestProject] = []
     for project in db.scalars(query.order_by(Project.id)).all():
-        tasks, infos, links, risks = _load(db, project)
+        tasks, infos, links, risks = _load(db, project, user)
         result = analyze(infos, [(link.task_id, link.depends_on_task_id) for link in links], risks, today)
         owner_ids = {task.id: task.owner_user_id for task in tasks}
         emails: dict[int, str] = {}
