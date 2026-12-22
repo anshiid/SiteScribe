@@ -15,6 +15,18 @@ AI project intelligence for construction and engineering teams. SiteScribe reads
 - **Responsive web app:** React and TypeScript with a layout that works on phones, a section menu and an "Add new" menu inside each project, and an opening animation built from the logo.
 - **Automation:** a `/digest` endpoint feeds n8n workflows (weekly digest, daily overdue alert). An MCP server exposes the same data to MCP clients, read-only by default.
 
+## Screenshots
+
+All screenshots use the throwaway demo workspace described under [Demo data](#demo-data): the sample "Marina Heights Tower" project and demo accounts.
+
+| | |
+| --- | --- |
+| ![Landing page](docs/screenshots/01-landing.png)<br><sub>Landing page: a meeting note being read, with tasks and risks suggested from it</sub> | ![Sign-in panel](docs/screenshots/02-sign-in.png)<br><sub>Sign-in: first choose who is signing in</sub> |
+| ![Overview](docs/screenshots/03-overview.png)<br><sub>Administrator overview of all projects</sub> | ![Project health](docs/screenshots/04-project-health.png)<br><sub>Project page with the explainable health score</sub> |
+| ![Review queue](docs/screenshots/05-review-queue.png)<br><sub>Review queue: AI suggestions with their source quotes</sub> | ![Documents](docs/screenshots/06-documents.png)<br><sub>Uploaded documents, ready for search and extraction</sub> |
+| ![Assistant](docs/screenshots/07-assistant.png)<br><sub>Assistant with chat history and a numbered answer</sub> | ![Timeline](docs/screenshots/08-timeline.png)<br><sub>Timeline with delays and dependencies</sub> |
+| ![Team member view](docs/screenshots/09-member-view.png)<br><sub>A team member sees only the tasks assigned to them</sub> | ![AI settings](docs/screenshots/10-ai-settings.png)<br><sub>AI settings: local model by default, external AI only if enabled</sub> |
+
 ## Architecture
 
 ```mermaid
