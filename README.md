@@ -10,8 +10,9 @@ AI project intelligence for construction and engineering teams. SiteScribe reads
 - **Cited Q&A:** hybrid search (multilingual e5 embeddings with FAISS, plus SQLite FTS5 keyword search, fused with reciprocal rank fusion). An answer without a valid citation is shown as "not found".
 - **Extraction with human review:** the AI proposes tasks, risks and dependencies with source quotes. A manager confirms or rejects each one. Only confirmed items count toward health scores and are visible to team members.
 - **Delay analysis and health score:** deadlines are resolved in code (not by the model), delays propagate through task dependencies, and the score is a transparent deduction table.
-- **Agent with tools:** searches documents, lists tasks and risks, reads project health. Write actions are only proposed and need an explicit confirmation.
-- **Three roles, invite-only accounts:** administrator, project manager and team member, each with their own login page and dashboard.
+- **Assistant with tools:** searches documents, lists tasks and risks, reads project health. Write actions are only proposed and need an explicit confirmation. Each user keeps a chat history per project, with select-and-clear and clear-all, and answers are shown as numbered lists.
+- **Three roles, invite-only accounts:** administrator, project manager and team member. One sign-in panel asks who is signing in and shows only that role's login. Administrators and managers see everything in their projects; a team member sees only the tasks assigned to them (task list, timeline, health score, digest and assistant lookups).
+- **Responsive web app:** React and TypeScript with a layout that works on phones, a section menu and an "Add new" menu inside each project, and an opening animation built from the logo.
 - **Automation:** a `/digest` endpoint feeds n8n workflows (weekly digest, daily overdue alert). An MCP server exposes the same data to MCP clients, read-only by default.
 
 ## Architecture
@@ -20,7 +21,7 @@ AI project intelligence for construction and engineering teams. SiteScribe reads
 flowchart LR
   UI["React + TypeScript (Vite)"] -->|"/api proxy"| API["FastAPI"]
   API --> DB[("SQLite + Alembic")]
-  API --> ING["Ingestion: PyMuPDF, python-docx, chunking"]
+  API --> ING["Ingestion: PyMuPDF, python-docx, OCR, Whisper, chunking"]
   API --> RET["Retrieval: e5 embeddings, FAISS, FTS5, RRF"]
   API --> LLM["LLM layer: Ollama default, IFM optional"]
   API --> EXT["Extraction: tasks, risks, dependencies"]
@@ -41,6 +42,8 @@ flowchart LR
 | Human review states (suggested, confirmed, rejected) | AI output never affects scores or members until confirmed. |
 | Dates resolved with dateparser | Small models are poor at date arithmetic. |
 | Dependencies via numbered task ids | Avoids fuzzy name matching; loops are refused. |
+| Agent never repeats a lookup and must answer on its last step | A 4B model sometimes wanders; a step limit alone gave empty answers. |
+| Task visibility enforced in the API | Hiding tasks only in the page would still expose them through the API. |
 | Plain CSS design system | Full control of the look. |
 
 ## Evaluation
@@ -77,9 +80,10 @@ python -m evals.run --lang ar --suite all --provider local --fresh
 ```
 
 Reports are written to `backend/evals/results/`.
+
 ## Security design
 
-Argon2 password hashing, role-matched login portals with a generic failure message, 15-minute JWT access tokens held in memory only, refresh tokens in an httpOnly SameSite=Strict cookie with rotation and reuse detection, rate limits on login, upload, search, ask, agent and extraction, strict CORS, security headers, content-based upload checks (size limit, random file names, PDF page cap, DOCX zip-bomb check), every query scoped to workspace and project membership, and no prompts or answers in usage logs.
+Argon2 password hashing, role-matched login portals with a generic failure message, 15-minute JWT access tokens held in memory only, refresh tokens in an httpOnly SameSite=Strict cookie with rotation and reuse detection, rate limits on login, upload, search, ask, agent and extraction, strict CORS, security headers, content-based upload checks (size limit, random file names, PDF page cap, DOCX zip-bomb check), every query scoped to workspace and project membership, team members limited to the tasks assigned to them, and no prompts or answers in usage logs.
 
 ## Run it locally (Windows, PowerShell)
 
@@ -108,9 +112,24 @@ npm install
 npm run dev                        # app on http://localhost:5173
 ```
 
-Run the tests with `pytest -q` in `backend` (218 tests) and `npm run build` in `frontend`.
+Run the tests with `pytest -q` in `backend` (about 230 tests) and `npm run build` in `frontend`. For how the code is organised and how to change things, see [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 See [SECURITY.md](SECURITY.md) for the threat model and how to report a vulnerability.
+
+## Demo data
+
+To try the app without your own documents, build a throwaway workspace from the four sample documents. Ollama must be running, and it takes a few minutes. Everything goes to a separate folder, so your real `data/` is never touched:
+
+```powershell
+cd backend
+python -m scripts.seed_demo        # writes to C:\dev\SiteScribe-demo (change DEMO_DIR in the script to move it)
+$env:DATABASE_URL="sqlite:///C:/dev/SiteScribe-demo/eval.db"
+$env:UPLOAD_DIR="C:\dev\SiteScribe-demo\uploads"
+$env:INDEX_DIR="C:\dev\SiteScribe-demo\indexes"
+uvicorn app.main:app --reload
+```
+
+Demo accounts (throwaway, password `Demo-Passw0rd-2026`): `demo-admin@example.com`, `demo-manager@example.com` and `demo-member@example.com`. The member account is the person "Sara Ali", so it shows only her tasks. The variables last only for that terminal; open a new one to go back to your real data.
 
 ## Run with Docker
 
@@ -140,14 +159,16 @@ docker compose exec backend python -m scripts.create_admin   # first start only,
 
 - Meeting audio is transcribed locally with faster-whisper (small model, CPU); transcription accuracy has not been evaluated and long recordings take minutes. Arabic works for text-based documents (extraction, search and Q&A are evaluated on a small synthetic set), but scanned Arabic is not read because the bundled OCR models cover English and Chinese, and Arabic PDFs and Arabic audio have not been tested. OCR for scanned English PDFs (RapidOCR on CPU) works but its accuracy has not been evaluated.
 - The optional external AI provider (IFM) is implemented but has not been tested end to end.
-- The small local model sometimes misreads tool results in the agent; for exact numbers use the health and digest views.
+- The small local model sometimes misreads tool results or picks an odd tool in the agent. The agent never repeats a lookup and must answer on its last step, but for exact numbers use the health and digest views.
+- A team member sees only the tasks assigned to them, but the project documents, and the search and assistant answers drawn from them, still mention everyone's tasks. A task whose owner name matches no project member has no owner account, so only managers see it until it is assigned.
+- Old assistant chats reopen as text only; the tools-used line and confirmation cards are shown only for replies received in the current visit.
 - Rate limiting is in memory and per process.
 - The Docker Compose setup is built in CI on every push, but the running stack has not been tested end to end (no Docker on the development machine). Container-to-Ollama access, runtime model downloads and the n8n import are unverified.
 - The frontend has a TypeScript build check but no automated tests yet.
 
 ## Repository layout
 
-`backend/` FastAPI app, services, Alembic migrations, MCP server, evaluation harness and tests. `frontend/` React + TypeScript app. `n8n/workflows/` exported workflows (passwords replaced by `CHANGE_ME`; their URLs point at the Compose service name `backend`, so change them to `127.0.0.1:8000` if you run n8n with npx). `docker-compose.yml`, `backend/Dockerfile`, `frontend/Dockerfile` and `frontend/nginx.conf` hold the container setup.
+`backend/` FastAPI app, services, Alembic migrations, MCP server, evaluation harness and tests. `frontend/` React + TypeScript app. `docs/` developer documentation. `n8n/workflows/` exported workflows (passwords replaced by `CHANGE_ME`; their URLs point at the Compose service name `backend`, so change them to `127.0.0.1:8000` if you run n8n with npx). `docker-compose.yml`, `backend/Dockerfile`, `frontend/Dockerfile` and `frontend/nginx.conf` hold the container setup.
 
 ## License
 
